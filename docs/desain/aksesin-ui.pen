@@ -8399,7 +8399,8 @@
                               "fill": "$tinta",
                               "content": "Akses masuk",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -8512,7 +8513,8 @@
                               "fill": "$tinta",
                               "content": "Ramp",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -8572,7 +8574,8 @@
                               "fill": "$tinta",
                               "content": "Jalur bebas tangga",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -8623,7 +8626,8 @@
                               "fill": "$tinta",
                               "content": "Toilet aksesibel",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -8674,7 +8678,8 @@
                               "fill": "$tinta",
                               "content": "Lift",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -8734,7 +8739,8 @@
                               "fill": "$tinta",
                               "content": "Parkir aksesibel",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -9734,32 +9740,42 @@
           "type": "frame",
           "id": "joABc",
           "name": "Panel Merek",
+          "metadata": {
+            "type": "unsplash",
+            "username": "josefkali",
+            "link": "https://unsplash.com/@josefkali",
+            "author": "Josef Kali"
+          },
           "clip": true,
           "width": 620,
           "height": "fill_container",
-          "fill": {
-            "type": "gradient",
-            "gradientType": "linear",
-            "enabled": true,
-            "rotation": -150,
-            "size": {
-              "height": 1
+          "fill": [
+            {
+              "type": "image",
+              "enabled": true,
+              "url": "https://images.unsplash.com/photo-1794948809393-9a4432ce908e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYwNTMzMjR8&ixlib=rb-4.1.0&q=80&w=1080",
+              "mode": "cover"
             },
-            "colors": [
-              {
-                "color": "#163E9C",
-                "position": 0
+            {
+              "type": "gradient",
+              "gradientType": "linear",
+              "enabled": true,
+              "rotation": 180,
+              "size": {
+                "height": 1
               },
-              {
-                "color": "#1F5BD6",
-                "position": 0.75
-              },
-              {
-                "color": "#2F6FE4",
-                "position": 1
-              }
-            ]
-          },
+              "colors": [
+                {
+                  "color": "#0B1F33CC",
+                  "position": 0
+                },
+                {
+                  "color": "#0B1F3300",
+                  "position": 0.35
+                }
+              ]
+            }
+          ],
           "cornerRadius": 28,
           "layout": "vertical",
           "padding": 56,
@@ -9810,8 +9826,11 @@
             {
               "type": "frame",
               "id": "heOBU",
+              "x": 56,
+              "y": 317.5,
               "name": "Pesan",
-              "width": "fill_container",
+              "enabled": false,
+              "width": "fill_container(508)",
               "layout": "vertical",
               "gap": 16,
               "children": [
@@ -9846,7 +9865,10 @@
             {
               "type": "frame",
               "id": "wIOCJ",
+              "x": 56,
+              "y": 744,
               "name": "Statistik",
+              "enabled": false,
               "gap": 32,
               "children": [
                 {
@@ -9937,36 +9959,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "ellipse",
-              "id": "xAcnI",
-              "layoutPosition": "absolute",
-              "x": 300,
-              "y": -200,
-              "name": "Dekor Cahaya",
-              "fill": {
-                "type": "gradient",
-                "gradientType": "radial",
-                "enabled": true,
-                "rotation": 0,
-                "size": {
-                  "width": 1,
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "#FFFFFF2E",
-                    "position": 0
-                  },
-                  {
-                    "color": "#FFFFFF00",
-                    "position": 1
-                  }
-                ]
-              },
-              "width": 560,
-              "height": 560
             }
           ]
         },
@@ -11052,7 +11044,8 @@
                               "fill": "$tinta",
                               "content": "Lift",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -11093,7 +11086,8 @@
                               "fill": "$tinta",
                               "content": "Parkir aksesibel",
                               "fontFamily": "$font-isi",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -14367,32 +14361,42 @@
           "type": "frame",
           "id": "waNIN",
           "name": "Panel Merek",
+          "metadata": {
+            "type": "unsplash",
+            "username": "neonwangphotography",
+            "link": "https://unsplash.com/@neonwangphotography",
+            "author": "Neon Wang"
+          },
           "clip": true,
           "width": 620,
           "height": "fill_container",
-          "fill": {
-            "type": "gradient",
-            "gradientType": "linear",
-            "enabled": true,
-            "rotation": -150,
-            "size": {
-              "height": 1
+          "fill": [
+            {
+              "type": "image",
+              "enabled": true,
+              "url": "https://images.unsplash.com/photo-1762246433090-afef181f0a7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYwNTMzMDd8&ixlib=rb-4.1.0&q=80&w=1080",
+              "mode": "cover"
             },
-            "colors": [
-              {
-                "color": "#163E9C",
-                "position": 0
+            {
+              "type": "gradient",
+              "gradientType": "linear",
+              "enabled": true,
+              "rotation": 180,
+              "size": {
+                "height": 1
               },
-              {
-                "color": "#1F5BD6",
-                "position": 0.75
-              },
-              {
-                "color": "#2F6FE4",
-                "position": 1
-              }
-            ]
-          },
+              "colors": [
+                {
+                  "color": "#0B1F33CC",
+                  "position": 0
+                },
+                {
+                  "color": "#0B1F3300",
+                  "position": 0.35
+                }
+              ]
+            }
+          ],
           "cornerRadius": 28,
           "layout": "vertical",
           "padding": 56,
@@ -14443,8 +14447,11 @@
             {
               "type": "frame",
               "id": "gwb68",
+              "x": 56,
+              "y": 340,
               "name": "Pesan",
-              "width": "fill_container",
+              "enabled": false,
+              "width": "fill_container(508)",
               "layout": "vertical",
               "gap": 16,
               "children": [
@@ -14479,7 +14486,10 @@
             {
               "type": "frame",
               "id": "Rc45V",
+              "x": 56,
+              "y": 744,
               "name": "Statistik",
+              "enabled": false,
               "gap": 32,
               "children": [
                 {
@@ -14570,36 +14580,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "ellipse",
-              "id": "Uk2WU",
-              "layoutPosition": "absolute",
-              "x": 300,
-              "y": -200,
-              "name": "Dekor Cahaya",
-              "fill": {
-                "type": "gradient",
-                "gradientType": "radial",
-                "enabled": true,
-                "rotation": 0,
-                "size": {
-                  "width": 1,
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "#FFFFFF2E",
-                    "position": 0
-                  },
-                  {
-                    "color": "#FFFFFF00",
-                    "position": 1
-                  }
-                ]
-              },
-              "width": 560,
-              "height": 560
             }
           ]
         },
@@ -16405,7 +16385,8 @@
                       "fill": "$tinta",
                       "content": "Foto tidak sesuai dengan fasilitas",
                       "fontFamily": "$font-isi",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -16446,7 +16427,8 @@
                       "fill": "$tinta",
                       "content": "Informasi salah atau menyesatkan",
                       "fontFamily": "$font-isi",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -16487,7 +16469,8 @@
                       "fill": "$tinta",
                       "content": "Konten tidak pantas",
                       "fontFamily": "$font-isi",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -20000,7 +19983,8 @@
                   "fill": "$tinta",
                   "content": "Kursi roda elektrik",
                   "fontFamily": "$font-isi",
-                  "fontSize": 16
+                  "fontSize": 16,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -20041,7 +20025,8 @@
                   "fill": "$tinta",
                   "content": "Tongkat atau kruk",
                   "fontFamily": "$font-isi",
-                  "fontSize": 16
+                  "fontSize": 16,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -20082,7 +20067,8 @@
                   "fill": "$tinta",
                   "content": "Kereta bayi / lansia",
                   "fontFamily": "$font-isi",
-                  "fontSize": 16
+                  "fontSize": 16,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -20343,7 +20329,8 @@
                   "fill": "$tinta",
                   "content": "Lift",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -20383,7 +20370,8 @@
                   "fill": "$tinta",
                   "content": "Parkir aksesibel",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 }
               ]
             }
@@ -21053,7 +21041,8 @@
                   "width": 300,
                   "content": "Beranda - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21064,7 +21053,8 @@
                   "width": 300,
                   "content": "Beranda - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21075,7 +21065,8 @@
                   "width": "fill_container",
                   "content": "-",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21127,7 +21118,8 @@
                   "width": 300,
                   "content": "Masuk - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21138,7 +21130,8 @@
                   "width": 300,
                   "content": "Masuk - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21149,7 +21142,8 @@
                   "width": "fill_container",
                   "content": "galat sandi",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21201,7 +21195,8 @@
                   "width": 300,
                   "content": "Daftar - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21212,7 +21207,8 @@
                   "width": 300,
                   "content": "(pola sama dgn Masuk - HP)",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21223,7 +21219,8 @@
                   "width": "fill_container",
                   "content": "email sudah terdaftar",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21275,7 +21272,8 @@
                   "width": 300,
                   "content": "Profil Kebutuhan - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21286,7 +21284,8 @@
                   "width": 300,
                   "content": "Profil Kebutuhan - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21297,7 +21296,8 @@
                   "width": "fill_container",
                   "content": "tersimpan",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21349,7 +21349,8 @@
                   "width": 300,
                   "content": "Hasil Pencarian - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21360,7 +21361,8 @@
                   "width": 300,
                   "content": "Hasil Pencarian - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21371,7 +21373,8 @@
                   "width": "fill_container",
                   "content": "Keadaan - Hasil Pencarian",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21423,7 +21426,8 @@
                   "width": 300,
                   "content": "Detail Tempat - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21434,7 +21438,8 @@
                   "width": 300,
                   "content": "Detail Tempat - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21445,7 +21450,8 @@
                   "width": "fill_container",
                   "content": "Keadaan - Detail Tempat",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21497,7 +21503,8 @@
                   "width": 300,
                   "content": "Bukti Fasilitas - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21508,7 +21515,8 @@
                   "width": 300,
                   "content": "Bukti Fasilitas - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21519,7 +21527,8 @@
                   "width": "fill_container",
                   "content": "Dialog Tandai Laporan",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21571,7 +21580,8 @@
                   "width": 300,
                   "content": "Tambah Laporan - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21582,7 +21592,8 @@
                   "width": 300,
                   "content": "Tambah Laporan - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21593,7 +21604,8 @@
                   "width": "fill_container",
                   "content": "Laporan Terkirim (AI gagal)",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21645,7 +21657,8 @@
                   "width": 300,
                   "content": "Saya - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21656,7 +21669,8 @@
                   "width": 300,
                   "content": "Saya - HP",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21667,7 +21681,8 @@
                   "width": "fill_container",
                   "content": "-",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21719,7 +21734,8 @@
                   "width": 300,
                   "content": "Moderasi - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21730,7 +21746,8 @@
                   "width": 300,
                   "content": "(desktop saja)",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21741,7 +21758,8 @@
                   "width": "fill_container",
                   "content": "Moderasi - Tanda & Ubah Tempat",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21790,7 +21808,8 @@
                   "width": 300,
                   "content": "404 - Desktop",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21801,7 +21820,8 @@
                   "width": 300,
                   "content": "-",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -21812,7 +21832,8 @@
                   "width": "fill_container",
                   "content": "-",
                   "fontFamily": "$font-isi",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
