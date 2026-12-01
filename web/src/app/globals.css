@@ -26,6 +26,15 @@
   --color-bahaya-latar: #fdecea;
 
   --text-*: initial;
+  --text-tampilan: 3.5rem;
+  --text-tampilan--line-height: 3.75rem;
+  --text-tampilan--font-weight: 800;
+  --text-skor: 3rem;
+  --text-skor--line-height: 3.25rem;
+  --text-skor--font-weight: 800;
+  --text-judul-besar: 2.5rem;
+  --text-judul-besar--line-height: 2.875rem;
+  --text-judul-besar--font-weight: 800;
   --text-judul-1: 1.75rem;
   --text-judul-1--line-height: 2.125rem;
   --text-judul-1--font-weight: 800;
