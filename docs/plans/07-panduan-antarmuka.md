@@ -99,6 +99,9 @@ Atkinson Hyperlegible dirancang supaya huruf yang mirip seperti I, l, dan 1 muda
 
 | Token | Ukuran dan tinggi baris | Ketebalan | Dipakai untuk |
 |---|---|---|---|
+| `tampilan` | 56 / 60 px | Extra Bold | Judul hero beranda, hanya mulai 1024 px |
+| `skor` | 48 / 52 px | Extra Bold | Angka skor di kartu skor kesesuaian |
+| `judul-besar` | 40 / 46 px | Extra Bold | Judul halaman mulai 1024 px |
 | `judul-1` | 28 / 34 px | Extra Bold | Judul halaman |
 | `judul-2` | 22 / 28 px | Bold | Judul bagian |
 | `judul-3` | 18 / 24 px | Bold | Judul kartu |
@@ -117,7 +120,7 @@ Aturan:
 | Aspek | Aturan |
 |---|---|
 | Satuan jarak | Kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48 |
-| Lebar konten | Maksimal 640 px di tengah untuk halaman formulir dan detail |
+| Lebar konten | Di bawah 1024 px, maksimal 640 px di tengah. Mulai 1024 px, mengikuti lebar di [spesifikasi halaman](../desain/spesifikasi-halaman.md), maksimal 1232 px |
 | Padding halaman | 16 px di layar kurang dari 640 px, 24 px di atasnya |
 | Sudut | `rounded-kontrol` 12 px untuk tombol dan kolom isian, `rounded-kartu` 16 px untuk kartu dan foto, `rounded-full` untuk chip |
 | Target sentuh | Minimal 44 x 44 px untuk semua elemen interaktif |

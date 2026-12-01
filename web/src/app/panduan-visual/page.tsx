@@ -40,6 +40,9 @@ const tokenWarna = [
 ];
 
 const tokenTeks = [
+  ["tampilan", "text-tampilan"],
+  ["skor", "text-skor"],
+  ["judul-besar", "text-judul-besar"],
   ["judul-1", "text-judul-1"],
   ["judul-2", "text-judul-2"],
   ["judul-3", "text-judul-3"],
