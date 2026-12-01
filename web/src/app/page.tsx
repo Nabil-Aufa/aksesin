@@ -34,15 +34,15 @@ const tautanFooter = [
 export default function Beranda() {
   return (
     <>
-      <HeaderDesktop />
+      <HeaderDesktop tampilkanCari={false} />
       <main id="konten-utama" className="flex-1 bg-permukaan pb-18 lg:pb-0">
         <BerandaInteraktif />
 
         <section
           aria-labelledby="judul-cara-menilai"
-          className="px-4 pb-6 lg:px-26 lg:pt-8 lg:pb-14"
+          className="mx-auto w-full max-w-360 px-4 pb-8 lg:px-26 lg:pb-14"
         >
-          <div className="flex flex-col gap-8 rounded-kartu bg-latar p-6 lg:flex-row lg:gap-10 lg:p-10">
+          <div className="flex flex-col gap-8 rounded-kontrol border border-garis-dekoratif bg-latar p-6 lg:flex-row lg:gap-10 lg:p-10">
             <div className="flex flex-col gap-3 lg:w-85 lg:shrink-0">
               <h2
                 id="judul-cara-menilai"
@@ -88,7 +88,7 @@ export default function Beranda() {
           ))}
         </ul>
       </footer>
-      <NavBawah aktif="cari" />
+      <NavBawah />
     </>
   );
 }

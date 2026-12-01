@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, LocateFixed, MapPinOff, Search, WifiOff } from "lucide-react";
-import fotoHero from "../../public/foto/hero.jpg";
+import { ArrowRight, LocateFixed, MapPinOff, Search, WifiOff } from "lucide-react";
+import fotoHero from "../../public/foto/trotoar-sudirman.jpg";
 import { Logo } from "@/components/navigasi/Logo";
 import { HasilRingkas } from "@/components/tempat/HasilRingkas";
-import { KartuSkorKesesuaian } from "@/components/tempat/KartuSkorKesesuaian";
+import { PratinjauPencocokan } from "@/components/tempat/PratinjauPencocokan";
 import { KerangkaHasil, PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { Tombol } from "@/components/ui/Tombol";
 import { kunciTempat } from "@/lib/tempat/penanda";
@@ -54,38 +54,37 @@ export function BerandaInteraktif() {
 
   return (
     <>
-      <section className="lg:px-8 lg:pt-6">
-        <div className="relative overflow-hidden rounded-b-kartu lg:rounded-kartu">
-          <Image
-            src={fotoHero}
-            alt=""
-            fill
-            priority
-            placeholder="blur"
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-linear-to-b from-tinta/95 via-tinta/85 to-tinta/25 lg:bg-linear-to-r" />
-          <div className="relative flex flex-col gap-14 px-4 pt-5 pb-6 lg:flex-row lg:items-center lg:p-18">
-            <div className="flex flex-col gap-4 lg:max-w-170 lg:gap-7">
-              <Logo terang className="lg:hidden" />
-              <p className="hidden items-center gap-2 self-start rounded-full bg-latar/12 px-4 py-2 text-kecil font-bold text-latar lg:inline-flex">
-                <BadgeCheck aria-hidden="true" className="size-4" />
-                Data diukur & diverifikasi komunitas
-              </p>
-              <h1 className="font-judul text-judul-1 text-latar lg:text-tampilan">
-                Temukan tempat yang bisa kamu datangi.
-              </h1>
-              <p className="hidden text-judul-3 font-normal text-latar lg:block">
-                Cek undakan, lebar pintu, toilet, dan lift sebelum berangkat. Hasilnya dicocokkan
-                dengan kebutuhanmu.
-              </p>
+      <section
+        aria-labelledby="judul-hero"
+        className="relative isolate overflow-hidden bg-tinta"
+      >
+        <Image
+          src={fotoHero}
+          alt=""
+          fill
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-tinta/85 lg:bg-transparent lg:bg-linear-to-r lg:from-tinta/95 lg:via-tinta/85 lg:to-tinta/55" />
+        <div className="mx-auto grid max-w-360 gap-8 px-4 pt-5 pb-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-14 lg:px-26 lg:py-12">
+          <div className="flex flex-col gap-5 lg:gap-6">
+            <Logo terang className="self-start lg:hidden" />
+            <h1 id="judul-hero" className="font-judul text-judul-1 text-latar lg:text-tampilan">
+              Temukan tempat yang bisa kamu datangi.
+            </h1>
+            <p className="text-isi text-latar lg:max-w-150 lg:text-judul-3 lg:font-normal">
+              Cek undakan, lebar pintu, toilet, dan lift sebelum berangkat. Hasilnya dicocokkan
+              dengan kebutuhanmu.
+            </p>
+            <div className="flex flex-col gap-3 lg:max-w-160">
               <form
                 action="/cari"
                 role="search"
-                className="flex items-center gap-2 rounded-kontrol bg-latar p-1 lg:max-w-160 lg:p-2"
+                className="flex items-center gap-2 rounded-kontrol bg-latar p-1 lg:p-2"
               >
-                <label className="flex min-h-12 flex-1 items-center gap-3 px-3 lg:min-h-14 lg:px-4">
+                <label className="flex min-h-12 flex-1 items-center gap-3 px-3">
                   <Search aria-hidden="true" className="size-5 shrink-0 text-teks-sekunder" />
                   <span className="sr-only">Cari tempat</span>
                   <input
@@ -99,28 +98,32 @@ export function BerandaInteraktif() {
                     className="min-h-11 w-full rounded-kontrol bg-transparent text-isi text-tinta placeholder:text-teks-sekunder"
                   />
                 </label>
-                <Tombol type="submit" className="hidden lg:inline-flex">
+                <Tombol type="submit" className="hidden sm:inline-flex">
                   Cari tempat
                 </Tombol>
               </form>
-              <button
-                type="button"
+              <Tombol
+                varian="sekunder"
                 onClick={mintaLokasi}
-                aria-busy={lokasi.jenis === "meminta" || undefined}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-kontrol px-4 text-isi font-bold text-latar hover:bg-latar/12 lg:self-start"
+                memuat={lokasi.jenis === "meminta"}
+                className="sm:self-start"
               >
                 <LocateFixed aria-hidden="true" className="size-5" />
-                {lokasi.jenis === "meminta" ? "Membaca lokasi..." : "Gunakan lokasi saya"}
-              </button>
+                Gunakan lokasi saya
+              </Tombol>
             </div>
-            <div className="hidden w-105 shrink-0 lg:block">
-              <KartuSkorKesesuaian
-                keadaan="belum-login"
-                deskripsi="Masuk dan isi profil kebutuhanmu supaya setiap tempat dinilai sesuai alat bantu dan ukuran yang kamu butuhkan."
-                tautan={{ label: "Masuk", href: "/masuk" }}
-              />
-            </div>
+            <p className="text-mini text-latar">
+              Foto: trotoar dengan jalur pemandu di Jalan Sudirman, Jakarta. Pemerintah Indonesia,{" "}
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Pejalan_Kaki_di_Trotoar.jpg"
+                className="rounded-kontrol underline underline-offset-2"
+              >
+                domain publik via Wikimedia Commons
+              </a>
+              .
+            </p>
           </div>
+          <PratinjauPencocokan />
         </div>
       </section>
 
@@ -169,7 +172,7 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
   return (
     <section
       aria-labelledby="judul-sekitar"
-      className="flex scroll-mt-4 flex-col gap-3 px-4 py-5 lg:gap-6 lg:px-26 lg:pt-14 lg:pb-6"
+      className="mx-auto flex w-full max-w-360 scroll-mt-4 flex-col gap-4 px-4 py-6 lg:gap-6 lg:px-26 lg:pt-10 lg:pb-8"
     >
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">

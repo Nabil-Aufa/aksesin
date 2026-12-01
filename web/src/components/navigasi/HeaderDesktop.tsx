@@ -6,47 +6,60 @@ import { TautanTombol } from "@/components/ui/Tombol";
 
 export type MenuAktif = "cari" | "lapor" | "saya";
 
-const menu: { kode: MenuAktif; label: string; href: string }[] = [
-  { kode: "cari", label: "Cari", href: "/cari" },
-  { kode: "lapor", label: "Lapor", href: "/lapor" },
-  { kode: "saya", label: "Saya", href: "/saya" },
+const menu: { kode: MenuAktif; label: string; href: string; perluMasuk: boolean }[] = [
+  { kode: "cari", label: "Cari", href: "/cari", perluMasuk: false },
+  { kode: "lapor", label: "Lapor", href: "/lapor", perluMasuk: false },
+  { kode: "saya", label: "Saya", href: "/saya", perluMasuk: true },
 ];
 
 type HeaderDesktopProps = {
   aktif?: MenuAktif;
   kolomCari?: ReactNode;
+  tampilkanCari?: boolean;
+  sudahMasuk?: boolean;
 };
 
-export function HeaderDesktop({ aktif, kolomCari }: HeaderDesktopProps) {
+export function HeaderDesktop({
+  aktif,
+  kolomCari,
+  tampilkanCari = true,
+  sudahMasuk = false,
+}: HeaderDesktopProps) {
   return (
     <header className="hidden border-b border-garis-dekoratif bg-latar lg:block">
-      <div className="flex min-h-18 items-center gap-8 px-8">
+      <div className="mx-auto flex min-h-18 max-w-360 items-center gap-8 px-8">
         <Logo />
-        <div className="flex-1">
-          {kolomCari ?? (
-            <form action="/cari" role="search" className="w-full">
-              <KolomCariHeader />
-            </form>
-          )}
-        </div>
-        <nav aria-label="Navigasi utama">
-          <ul className="flex items-center gap-2">
-            {menu.map((m) => (
-              <li key={m.kode}>
-                <Link
-                  href={m.href}
-                  aria-current={aktif === m.kode ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-kontrol px-3 text-isi font-bold ${aktif === m.kode ? "bg-primer-muda text-primer" : "text-tinta hover:bg-permukaan"}`}
-                >
-                  {m.label}
-                </Link>
-              </li>
-            ))}
+        {tampilkanCari && (
+          <div className="flex-1">
+            {kolomCari ?? (
+              <form action="/cari" role="search" className="w-full">
+                <KolomCariHeader />
+              </form>
+            )}
+          </div>
+        )}
+        <nav aria-label="Navigasi utama" className={tampilkanCari ? "" : "ml-auto"}>
+          <ul className="flex items-center gap-1">
+            {menu
+              .filter((m) => sudahMasuk || !m.perluMasuk)
+              .map((m) => (
+                <li key={m.kode}>
+                  <Link
+                    href={m.href}
+                    aria-current={aktif === m.kode ? "page" : undefined}
+                    className={`inline-flex min-h-11 items-center rounded-kontrol px-4 text-isi font-bold ${aktif === m.kode ? "bg-primer-muda text-primer" : "text-tinta hover:bg-permukaan"}`}
+                  >
+                    {m.label}
+                  </Link>
+                </li>
+              ))}
           </ul>
         </nav>
-        <TautanTombol href="/masuk" ukuran="ringkas">
-          Masuk
-        </TautanTombol>
+        {!sudahMasuk && (
+          <TautanTombol href="/masuk" ukuran="ringkas">
+            Masuk
+          </TautanTombol>
+        )}
       </div>
     </header>
   );

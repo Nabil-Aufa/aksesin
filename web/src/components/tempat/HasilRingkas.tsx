@@ -33,7 +33,7 @@ export function HasilRingkas({ tempat, terpilih = false }: HasilRingkasProps) {
     <Link
       href={tautanTempat(tempat)}
       aria-current={terpilih ? "true" : undefined}
-      className={`flex items-center gap-3 rounded-kontrol border p-3 lg:gap-4 lg:rounded-kartu lg:p-4 ${terpilih ? "border-primer bg-primer-muda" : "border-garis-dekoratif bg-latar hover:border-garis-kontrol"}`}
+      className={`flex items-center gap-3 rounded-kontrol border p-3 lg:gap-4 lg:p-4 ${terpilih ? "border-primer bg-primer-muda" : "border-garis-dekoratif bg-latar hover:border-garis-kontrol"}`}
     >
       {kesesuaian && (
         <span

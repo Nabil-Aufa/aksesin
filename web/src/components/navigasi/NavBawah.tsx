@@ -1,16 +1,34 @@
 import Link from "next/link";
-import { CirclePlus, Map as IkonPeta, Search, UserRound, type LucideIcon } from "lucide-react";
+import {
+  CirclePlus,
+  LogIn,
+  Map as IkonPeta,
+  Search,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 
 export type ItemNavBawah = "cari" | "peta" | "lapor" | "saya";
 
-const item: { kode: ItemNavBawah; label: string; href: string; ikon: LucideIcon }[] = [
+type Item = { kode: ItemNavBawah | "masuk"; label: string; href: string; ikon: LucideIcon };
+
+const itemUmum: Item[] = [
   { kode: "cari", label: "Cari", href: "/cari", ikon: Search },
   { kode: "peta", label: "Peta", href: "/cari?tampilan=peta", ikon: IkonPeta },
   { kode: "lapor", label: "Lapor", href: "/lapor", ikon: CirclePlus },
-  { kode: "saya", label: "Saya", href: "/saya", ikon: UserRound },
 ];
 
-export function NavBawah({ aktif }: { aktif?: ItemNavBawah }) {
+const itemSaya: Item = { kode: "saya", label: "Saya", href: "/saya", ikon: UserRound };
+const itemMasuk: Item = { kode: "masuk", label: "Masuk", href: "/masuk", ikon: LogIn };
+
+type NavBawahProps = {
+  aktif?: ItemNavBawah;
+  sudahMasuk?: boolean;
+};
+
+export function NavBawah({ aktif, sudahMasuk = false }: NavBawahProps) {
+  const item = [...itemUmum, sudahMasuk ? itemSaya : itemMasuk];
+
   return (
     <nav
       aria-label="Navigasi utama"
