@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ComponentProps } from "react";
+import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 
 type VarianTombol = "primer" | "sekunder" | "teks";
@@ -24,6 +25,24 @@ const kelasUkuran: Record<UkuranTombol, string> = {
   ringkas: "min-h-11 px-4",
 };
 
+function kelasTombol(varian: VarianTombol, ukuran: UkuranTombol, className: string) {
+  return `relative inline-flex items-center justify-center gap-2 rounded-kontrol border-2 py-2 text-isi font-bold transition-colors disabled:cursor-not-allowed ${kelasUkuran[ukuran]} ${kelasVarian[varian]} ${className}`;
+}
+
+type TautanTombolProps = ComponentProps<typeof Link> & {
+  varian?: VarianTombol;
+  ukuran?: UkuranTombol;
+};
+
+export function TautanTombol({
+  varian = "primer",
+  ukuran = "normal",
+  className = "",
+  ...props
+}: TautanTombolProps) {
+  return <Link className={kelasTombol(varian, ukuran, className)} {...props} />;
+}
+
 export function Tombol({
   varian = "primer",
   ukuran = "normal",
@@ -39,7 +58,7 @@ export function Tombol({
       type={type}
       disabled={disabled || memuat}
       aria-busy={memuat || undefined}
-      className={`relative inline-flex items-center justify-center gap-2 rounded-kontrol border-2 py-2 text-isi font-bold transition-colors disabled:cursor-not-allowed ${kelasUkuran[ukuran]} ${kelasVarian[varian]} ${className}`}
+      className={kelasTombol(varian, ukuran, className)}
       {...props}
     >
       <span className={`inline-flex items-center gap-2 ${memuat ? "invisible" : ""}`}>
