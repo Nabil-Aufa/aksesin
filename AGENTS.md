@@ -12,11 +12,14 @@ Aksesin membantu penyandang disabilitas menemukan tempat yang sesuai dengan kebu
 
 ## Sumber kebenaran desain
 
-1. `docs/desain/aksesin-ui.pen`: rancangan hi-fi di pen.dev.
-2. `docs/desain/ekspor/`: ekspor gambar setiap frame. `00-daftar-halaman.png` memetakan setiap route ke frame desktop, HP, dan keadaannya.
-3. `docs/plans/07-panduan-antarmuka.md`: token, aturan aksesibilitas, dan kriteria penerimaan. Jika rancangan bertentangan dengan dokumen ini, dokumen ini yang berlaku.
+1. `docs/plans/07-panduan-antarmuka.md`: token, aturan aksesibilitas, dan kriteria penerimaan. Dokumen ini selalu berlaku jika ada yang bertentangan.
+2. `docs/desain/spesifikasi-halaman.md`: tata letak, ukuran, dan teks setiap halaman dalam bentuk teks, beserta cara menerjemahkan nilai rancangan ke token.
+3. `docs/desain/ekspor/`: ekspor gambar setiap frame. `00-daftar-halaman.png` memetakan setiap route ke frame desktop, HP, dan keadaannya.
+4. `docs/desain/aksesin-ui.pen`: rancangan hi-fi di pen.dev. File ini terenkripsi dan hanya bisa dibuka lewat aplikasi pen.dev.
 
-Sebelum membangun halaman, buka frame yang sesuai di `docs/desain/ekspor/` dan ikuti tata letaknya.
+Rancangan pen.dev dan spesifikasi halaman dibekukan per 1 Desember 2026 dan tidak diperbarui lagi. Setelah itu, halaman yang sudah dibangun menjadi acuan untuk halaman berikutnya. Pakai ulang pola dan komponen yang sudah ada di kode, jangan membuat versi baru.
+
+Sebelum membangun halaman, baca bagian halaman itu di `docs/desain/spesifikasi-halaman.md`, lalu buka frame yang sesuai di `docs/desain/ekspor/`.
 
 ## Aturan antarmuka wajib
 
