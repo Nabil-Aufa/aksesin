@@ -68,7 +68,7 @@ export function BerandaInteraktif() {
           className="-z-10 object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-tinta/85 lg:bg-transparent lg:bg-linear-to-r lg:from-tinta/95 lg:via-tinta/85 lg:to-tinta/55" />
-        <div className="mx-auto grid max-w-360 gap-8 px-4 pt-5 pb-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-14 lg:px-26 lg:py-12">
+        <div className="mx-auto grid max-w-360 gap-8 px-4 pt-5 pb-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-14 lg:px-8 lg:py-12">
           <div className="flex flex-col gap-5 lg:gap-6">
             <Logo terang className="self-start lg:hidden" />
             <h1 id="judul-hero" className="font-judul text-judul-1 text-latar lg:text-tampilan">
@@ -79,14 +79,13 @@ export function BerandaInteraktif() {
               dengan kebutuhanmu.
             </p>
             <div className="flex flex-col gap-3 lg:max-w-160">
-              <form
-                action="/cari"
-                role="search"
-                className="flex items-center gap-2 rounded-kontrol bg-latar p-1 lg:p-2"
-              >
-                <label className="flex min-h-12 flex-1 items-center gap-3 px-3">
-                  <Search aria-hidden="true" className="size-5 shrink-0 text-teks-sekunder" />
+              <form action="/cari" role="search" className="flex items-stretch gap-2">
+                <label className="relative block flex-1">
                   <span className="sr-only">Cari tempat</span>
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-teks-sekunder"
+                  />
                   <input
                     ref={kolomCari}
                     type="search"
@@ -95,7 +94,7 @@ export function BerandaInteraktif() {
                     minLength={3}
                     autoComplete="off"
                     placeholder="Cari tempat, alamat, atau kota"
-                    className="min-h-11 w-full rounded-kontrol bg-transparent text-isi text-tinta placeholder:text-teks-sekunder"
+                    className="min-h-13 w-full rounded-kontrol border border-garis-kontrol bg-latar pr-4 pl-12 text-isi text-tinta placeholder:text-teks-sekunder"
                   />
                 </label>
                 <Tombol type="submit" className="hidden sm:inline-flex">
@@ -172,7 +171,7 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
   return (
     <section
       aria-labelledby="judul-sekitar"
-      className="mx-auto flex w-full max-w-360 scroll-mt-4 flex-col gap-4 px-4 py-6 lg:gap-6 lg:px-26 lg:pt-10 lg:pb-8"
+      className="mx-auto flex w-full max-w-360 scroll-mt-4 flex-col gap-4 px-4 py-6 lg:gap-6 lg:px-8 lg:pt-10 lg:pb-8"
     >
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">

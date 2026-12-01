@@ -17,6 +17,7 @@ type HeaderDesktopProps = {
   kolomCari?: ReactNode;
   tampilkanCari?: boolean;
   sudahMasuk?: boolean;
+  lebarPenuh?: boolean;
 };
 
 export function HeaderDesktop({
@@ -24,10 +25,13 @@ export function HeaderDesktop({
   kolomCari,
   tampilkanCari = true,
   sudahMasuk = false,
+  lebarPenuh = false,
 }: HeaderDesktopProps) {
   return (
     <header className="hidden border-b border-garis-dekoratif bg-latar lg:block">
-      <div className="mx-auto flex min-h-18 max-w-360 items-center gap-8 px-8">
+      <div
+        className={`flex min-h-18 items-center gap-8 px-8 ${lebarPenuh ? "" : "mx-auto max-w-360"}`}
+      >
         <Logo />
         {tampilkanCari && (
           <div className="flex-1">
@@ -72,9 +76,12 @@ type KolomCariHeaderProps = {
 
 export function KolomCariHeader({ nilai, onUbah }: KolomCariHeaderProps) {
   return (
-    <label className="flex min-h-11 w-full items-center gap-2 rounded-kontrol border border-garis-kontrol bg-latar px-4">
-      <Search aria-hidden="true" className="size-5 shrink-0 text-teks-sekunder" />
+    <label className="relative block w-full">
       <span className="sr-only">Cari tempat</span>
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-teks-sekunder"
+      />
       <input
         type="search"
         name="q"
@@ -82,7 +89,7 @@ export function KolomCariHeader({ nilai, onUbah }: KolomCariHeaderProps) {
         onChange={onUbah ? (e) => onUbah(e.target.value) : undefined}
         placeholder="Cari tempat, alamat, atau kota"
         autoComplete="off"
-        className="min-h-10 w-full rounded-kontrol bg-transparent text-isi text-tinta placeholder:text-teks-sekunder"
+        className="min-h-11 w-full rounded-kontrol border border-garis-kontrol bg-latar pr-4 pl-12 text-isi text-tinta placeholder:text-teks-sekunder"
       />
     </label>
   );

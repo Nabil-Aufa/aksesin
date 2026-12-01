@@ -107,6 +107,7 @@ export function HalamanCari() {
     <>
       <HeaderDesktop
         aktif="cari"
+        lebarPenuh
         kolomCari={
           <div role="search">
             <KolomCariHeader nilai={teks} onUbah={setTeks} />

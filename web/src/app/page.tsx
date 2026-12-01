@@ -40,7 +40,7 @@ export default function Beranda() {
 
         <section
           aria-labelledby="judul-cara-menilai"
-          className="mx-auto w-full max-w-360 px-4 pb-8 lg:px-26 lg:pb-14"
+          className="mx-auto w-full max-w-360 px-4 pb-8 lg:px-8 lg:pb-14"
         >
           <div className="flex flex-col gap-8 rounded-kontrol border border-garis-dekoratif bg-latar p-6 lg:flex-row lg:gap-10 lg:p-10">
             <div className="flex flex-col gap-3 lg:w-85 lg:shrink-0">
@@ -76,17 +76,19 @@ export default function Beranda() {
         </section>
       </main>
 
-      <footer className="hidden items-center justify-between bg-tinta px-26 py-7 text-kecil text-latar lg:flex">
-        <p>Aksesin · Proyek Senior Project 2026 · Data peta © OpenStreetMap</p>
-        <ul className="flex gap-6">
-          {tautanFooter.map((t) => (
-            <li key={t.href}>
-              <Link href={t.href} className="rounded-kontrol hover:underline">
-                {t.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <footer className="hidden bg-tinta text-kecil text-latar lg:block">
+        <div className="mx-auto flex max-w-360 items-center justify-between px-8 py-7">
+          <p>Aksesin · Proyek Senior Project 2026 · Data peta © OpenStreetMap</p>
+          <ul className="flex gap-6">
+            {tautanFooter.map((t) => (
+              <li key={t.href}>
+                <Link href={t.href} className="rounded-kontrol hover:underline">
+                  {t.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </footer>
       <NavBawah />
     </>
