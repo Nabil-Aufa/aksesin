@@ -1,0 +1,129 @@
+name: Deploy Web ke Vercel
+
+on:
+  # Production baru di-deploy setelah CI di main lulus.
+  workflow_run:
+    workflows: [CI Aksesin]
+    types: [completed]
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  # Hanya pratinjau PR yang boleh dibatalkan. Deploy production dibiarkan selesai.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_CLI: vercel@68.0.0
+
+jobs:
+  deploy:
+    name: Deploy ke Vercel
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Periksa secret Vercel
+        id: cek
+        working-directory: .
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "ada=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ada=false" >> "$GITHUB_OUTPUT"
+            echo "Secret VERCEL_TOKEN, VERCEL_ORG_ID, atau VERCEL_PROJECT_ID belum diisi. Deploy dilewati."
+          fi
+
+      - name: Ambil kode dari repositori
+        if: steps.cek.outputs.ada == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      # workflow_run tidak mendukung filter paths, jadi perubahan web diperiksa manual.
+      - name: Periksa perubahan web di main
+        if: steps.cek.outputs.ada == 'true' && github.event_name == 'workflow_run'
+        id: perubahan
+        working-directory: .
+        run: |
+          if git diff --quiet HEAD~1 HEAD -- web .github/workflows/deploy-web.yml; then
+            echo "ada=false" >> "$GITHUB_OUTPUT"
+            echo "Tidak ada perubahan di web/. Deploy production dilewati."
+          else
+            echo "ada=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Siapkan Node.js
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Tentukan lingkungan
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
+        id: lingkungan
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+            echo "nama=production" >> "$GITHUB_OUTPUT"
+            echo "flag=--prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "nama=preview" >> "$GITHUB_OUTPUT"
+            echo "flag=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ambil pengaturan proyek Vercel
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=${{ steps.lingkungan.outputs.nama }} --token="$VERCEL_TOKEN"
+
+      - name: Build
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
+        run: npx --yes "$VERCEL_CLI" build ${{ steps.lingkungan.outputs.flag }} --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
+        id: deploy
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt ${{ steps.lingkungan.outputs.flag }} --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deploy ${{ steps.lingkungan.outputs.nama }}: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tulis URL pratinjau di pull request
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false' && github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          NOMOR_PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          penanda='<!-- pratinjau-vercel -->'
+          isi="$penanda
+          **Pratinjau Vercel:** $URL
+
+          Commit: \`${SHA:0:7}\`"
+          id_komentar=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NOMOR_PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$penanda\")) | .id" | head -n 1)
+          if [ -n "$id_komentar" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id_komentar" -f body="$isi"
+          else
+            gh pr comment "$NOMOR_PR" --body "$isi"
+          fi
