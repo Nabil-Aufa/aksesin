@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Search } from "lucide-react";
 import { Logo } from "@/components/navigasi/Logo";
+import { TombolKeluar } from "@/components/auth/TombolKeluar";
 import { TautanTombol } from "@/components/ui/Tombol";
+import { useSudahMasuk } from "@/lib/auth/sesi";
 
 export type MenuAktif = "cari" | "lapor" | "saya";
 
@@ -24,9 +28,10 @@ export function HeaderDesktop({
   aktif,
   kolomCari,
   tampilkanCari = true,
-  sudahMasuk = false,
+  sudahMasuk: paksaMasuk,
   lebarPenuh = false,
 }: HeaderDesktopProps) {
+  const sudahMasuk = useSudahMasuk(paksaMasuk);
   return (
     <header className="hidden border-b border-garis-dekoratif bg-latar lg:block">
       <div
@@ -45,7 +50,7 @@ export function HeaderDesktop({
         <nav aria-label="Navigasi utama" className={tampilkanCari ? "" : "ml-auto"}>
           <ul className="flex items-center gap-1">
             {menu
-              .filter((m) => sudahMasuk || !m.perluMasuk)
+              .filter((m) => sudahMasuk === true || !m.perluMasuk)
               .map((m) => (
                 <li key={m.kode}>
                   <Link
@@ -59,7 +64,8 @@ export function HeaderDesktop({
               ))}
           </ul>
         </nav>
-        {!sudahMasuk && (
+        {sudahMasuk === true && <TombolKeluar ukuran="ringkas" />}
+        {sudahMasuk === false && (
           <TautanTombol href="/masuk" ukuran="ringkas">
             Masuk
           </TautanTombol>

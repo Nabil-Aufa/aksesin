@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   CirclePlus,
@@ -7,6 +9,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { useSudahMasuk } from "@/lib/auth/sesi";
 
 export type ItemNavBawah = "cari" | "peta" | "lapor" | "saya";
 
@@ -26,7 +29,8 @@ type NavBawahProps = {
   sudahMasuk?: boolean;
 };
 
-export function NavBawah({ aktif, sudahMasuk = false }: NavBawahProps) {
+export function NavBawah({ aktif, sudahMasuk: paksaMasuk }: NavBawahProps) {
+  const sudahMasuk = useSudahMasuk(paksaMasuk) === true;
   const item = [...itemUmum, sudahMasuk ? itemSaya : itemMasuk];
 
   return (

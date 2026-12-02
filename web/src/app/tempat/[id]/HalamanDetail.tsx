@@ -28,6 +28,7 @@ import {
 } from "@/lib/tempat/detail";
 import { PanelKesesuaian, tautanMasuk } from "@/components/tempat/PanelKesesuaian";
 import { ambilKesesuaian, type KeadaanKesesuaian } from "@/lib/tempat/kesesuaian";
+import { useSudahMasuk } from "@/lib/auth/sesi";
 
 const JUMLAH_AWAL_HP = 4;
 
@@ -74,6 +75,7 @@ export function HalamanDetail({ id }: { id: string }) {
   }, [id, kunciKesesuaian]);
 
   const memuat = respons?.kunci !== kunci;
+  const sudahMasuk = useSudahMasuk();
 
   return (
     <>
@@ -83,9 +85,11 @@ export function HalamanDetail({ id }: { id: string }) {
           judul={respons?.jenis === "data" ? respons.data.tempat.nama : "Detail tempat"}
           tautanKembali="/cari"
           aksi={
-            <TautanTombol href={tautanMasuk(id)} varian="teks" ukuran="ringkas">
-              Masuk
-            </TautanTombol>
+            sudahMasuk === false ? (
+              <TautanTombol href={tautanMasuk(id)} varian="teks" ukuran="ringkas">
+                Masuk
+              </TautanTombol>
+            ) : undefined
           }
         />
       </div>
