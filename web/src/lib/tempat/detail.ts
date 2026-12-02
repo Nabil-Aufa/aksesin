@@ -196,11 +196,8 @@ export function daftarNama(nama: string[]) {
 
 const BATAS_NAMA_DISEBUT = 2;
 
-export function pesanDataKosong(namaKosong: string[], jumlahFasilitas: number) {
+export function pesanDataKosong(namaKosong: string[]) {
   if (namaKosong.length === 0) return null;
-  if (namaKosong.length === jumlahFasilitas) {
-    return "Belum ada data aksesibilitas untuk tempat ini. Kalau kamu pernah ke sini, jadilah yang pertama melaporkan.";
-  }
   const subjek =
     namaKosong.length <= BATAS_NAMA_DISEBUT
       ? daftarNama(namaKosong.map((n) => n.toLowerCase()))

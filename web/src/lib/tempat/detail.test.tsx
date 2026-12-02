@@ -115,24 +115,20 @@ describe("format", () => {
 });
 
 describe("pesanDataKosong", () => {
-  test("semua fasilitas kosong memakai ajakan menjadi pelapor pertama", () => {
-    expect(pesanDataKosong(Array(7).fill("x"), 7)).toContain("jadilah yang pertama melaporkan");
-  });
-
   test("satu atau dua fasilitas kosong disebut namanya", () => {
-    expect(pesanDataKosong(["Lift", "Parkir aksesibel"], 7)).toBe(
+    expect(pesanDataKosong(["Lift", "Parkir aksesibel"])).toBe(
       "Data lift dan parkir aksesibel belum ada. Kalau kamu pernah ke sini, bantu lengkapi.",
     );
   });
 
   test("tiga fasilitas kosong atau lebih cukup disebut jumlahnya", () => {
-    expect(pesanDataKosong(["A", "B", "C", "D"], 7)).toBe(
+    expect(pesanDataKosong(["A", "B", "C", "D"])).toBe(
       "Data 4 fasilitas belum ada. Kalau kamu pernah ke sini, bantu lengkapi.",
     );
   });
 
   test("tanpa fasilitas kosong tidak ada pesan", () => {
-    expect(pesanDataKosong([], 7)).toBeNull();
+    expect(pesanDataKosong([])).toBeNull();
   });
 });
 

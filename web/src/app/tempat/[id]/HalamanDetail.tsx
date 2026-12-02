@@ -60,7 +60,15 @@ export function HalamanDetail({ id }: { id: string }) {
     <>
       <HeaderDesktop />
       <div className="lg:hidden">
-        <AppBar judul={respons?.jenis === "data" ? respons.data.tempat.nama : "Detail tempat"} tautanKembali="/cari" />
+        <AppBar
+          judul={respons?.jenis === "data" ? respons.data.tempat.nama : "Detail tempat"}
+          tautanKembali="/cari"
+          aksi={
+            <TautanTombol href={tautanMasuk(id)} varian="teks" ukuran="ringkas">
+              Masuk
+            </TautanTombol>
+          }
+        />
       </div>
       <main id="konten-utama" className="flex-1 bg-permukaan pb-24 lg:pb-16">
         <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-4 lg:gap-6 lg:px-8 lg:py-6">
@@ -100,7 +108,7 @@ export function HalamanDetail({ id }: { id: string }) {
   );
 }
 
-function IsiDetail({ data }: { data: DetailTempat }) {
+export function IsiDetail({ data }: { data: DetailTempat }) {
   const [semuaTerlihat, setSemuaTerlihat] = useState(false);
   const { tempat, fasilitas } = data;
   const tersedia = fasilitas.filter((f) => f.status !== "tidak_diketahui");
@@ -148,17 +156,26 @@ function IsiDetail({ data }: { data: DetailTempat }) {
           aria-label="Kesesuaian dan aksi"
           className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
-          <KartuSkorKesesuaian
-            keadaan="belum-login"
-            tautan={{
-              label: "Cek kecocokan",
-              href: `/masuk?kembali=${encodeURIComponent(`/tempat/${tempat.id}`)}`,
-            }}
-          />
-          {belumAda.length > 0 && (
+          {tersedia.length === 0 ? (
             <KotakInfo>
-              <p>{pesanDataKosong(belumAda.map((f) => f.nama), fasilitas.length)}</p>
+              <p className="font-bold">Belum ada informasi aksesibilitas</p>
+              <p>
+                Kecocokan tempat ini belum dapat dihitung. Pernah berkunjung ke sini? Bantu
+                lengkapi informasinya.
+              </p>
             </KotakInfo>
+          ) : (
+            <>
+              <KartuSkorKesesuaian
+                keadaan="belum-login"
+                tautan={{ label: "Cek kecocokan", href: tautanMasuk(tempat.id) }}
+              />
+              {belumAda.length > 0 && (
+                <KotakInfo>
+                  <p>{pesanDataKosong(belumAda.map((f) => f.nama))}</p>
+                </KotakInfo>
+              )}
+            </>
           )}
           <div className="hidden gap-3 lg:flex">
             <TautanTombol href={tautanLapor} className="flex-1">
@@ -245,4 +262,8 @@ function KerangkaDetail() {
       </div>
     </div>
   );
+}
+
+function tautanMasuk(idTempat: string) {
+  return `/masuk?kembali=${encodeURIComponent(`/tempat/${encodeURIComponent(idTempat)}`)}`;
 }
