@@ -292,6 +292,7 @@ Aturan validasi: `tinggiUndakanMaksCm` 0 sampai 30, `lebarPintuMinCm` 50 sampai 
       "fitur": { "kode": "ramp", "nama": "Ramp atau jalur landai" },
       "status": "tersedia",
       "statusModerasi": "aktif",
+      "nilaiNumerik": null,
       "ringkasanVerifikasi": "terverifikasi",
       "dibuatPada": "2026-09-20T10:15:00+07:00"
     }
@@ -300,6 +301,8 @@ Aturan validasi: `tinggiUndakanMaksCm` 0 sampai 30, `lebarPintuMinCm` 50 sampai 
   "totalHalaman": 2
 }
 ```
+
+`nilaiNumerik` diisi untuk akses masuk dan lebar pintu, selain itu `null`. `statistik.verifikasi` adalah jumlah verifikasi yang diberikan pengguna untuk laporan orang lain. Pemilik tetap bisa membaca laporannya yang `ditolak`.
 
 `ringkasanVerifikasi`: `terverifikasi` jika setuju minimal 2 dan lebih banyak dari sanggah, `disanggah` jika sanggah lebih banyak dari setuju, selain itu `menunggu_verifikasi`.
 
