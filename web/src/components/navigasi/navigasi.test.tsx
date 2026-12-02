@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { HeaderDesktop } from "./HeaderDesktop";
 import { NavBawah } from "./NavBawah";
 import { PratinjauPencocokan } from "@/components/tempat/PratinjauPencocokan";
+import { KartuSkorKesesuaian } from "@/components/tempat/KartuSkorKesesuaian";
 
 function render(elemen: React.ReactElement) {
   const wadah = document.createElement("div");
@@ -58,5 +59,28 @@ describe("PratinjauPencocokan", () => {
     expect(teks.match(/Terpenuhi/g)).toHaveLength(2);
     expect(teks).toContain("Sebagian");
     expect(teks).toContain("2 dari 3 kebutuhan terpenuhi, 1 sebagian");
+  });
+});
+
+describe("KartuSkorKesesuaian sebagai banner ajakan", () => {
+  test("pengunjung belum masuk melihat ajakan cek kecocokan yang menuju alur masuk", () => {
+    const wadah = render(
+      <KartuSkorKesesuaian
+        keadaan="belum-login"
+        tautan={{ label: "Cek kecocokan", href: "/masuk?kembali=%2Ftempat%2Fa" }}
+      />,
+    );
+    expect(wadah.querySelector("h2")?.textContent).toBe("Lihat kecocokan untukmu");
+    expect(wadah.textContent).toContain("Bandingkan fasilitas dengan kebutuhan aksesibilitasmu.");
+    const tautan = wadah.querySelector("a")!;
+    expect(tautan.textContent).toBe("Cek kecocokan");
+    expect(tautan.getAttribute("href")).toBe("/masuk?kembali=%2Ftempat%2Fa");
+  });
+
+  test("keadaan lain memakai judul dan deskripsinya sendiri", () => {
+    const wadah = render(
+      <KartuSkorKesesuaian keadaan="belum-profil" tautan={{ label: "Buat profil", href: "/p" }} />,
+    );
+    expect(wadah.querySelector("h2")?.textContent).toBe("Isi profil kebutuhan");
   });
 });
