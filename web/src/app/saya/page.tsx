@@ -8,6 +8,9 @@ import { HeaderDesktop } from "@/components/navigasi/HeaderDesktop";
 import { NavBawah } from "@/components/navigasi/NavBawah";
 import { TautanTombol } from "@/components/ui/Tombol";
 import { dariBaris, ringkasProfil } from "@/lib/profil/skema";
+import { ambilRiwayat, PER_HALAMAN, skemaHalaman } from "@/lib/riwayat/ambil";
+import { DaftarRiwayat } from "@/components/riwayat/DaftarRiwayat";
+import { Paginasi } from "@/components/ui/Paginasi";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Akun saya" };
@@ -20,6 +23,10 @@ function inisial(nama: string) {
   return (kata.length > 1 ? kata[0][0] + kata[1][0] : (kata[0] ?? "?").slice(0, 1)).toUpperCase();
 }
 
+function tautanHalaman(halaman: number) {
+  return halaman > 1 ? `/saya?halaman=${halaman}#judul-riwayat` : "/saya#judul-riwayat";
+}
+
 // Email panjang dipenggal setelah titik, @, atau tanda hubung, bukan di tengah kata.
 function emailBisaDipenggal(email: string) {
   return email.split(/(?<=[.@-])/).map((bagian, i) => (
@@ -30,28 +37,31 @@ function emailBisaDipenggal(email: string) {
   ));
 }
 
-export default async function Page() {
+export default async function Page({ searchParams }: PageProps<"/saya">) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect(`/masuk?kembali=${encodeURIComponent("/saya")}`);
 
-  const [pengguna, profil, laporan, verifikasi] = await Promise.all([
+  const parameter = (await searchParams).halaman;
+  const halaman = skemaHalaman.catch(1).parse(typeof parameter === "string" ? parameter : undefined);
+
+  const [pengguna, profil, riwayat] = await Promise.all([
     supabase.from("users").select("nama, tanggal_daftar").eq("user_id", user.id).maybeSingle(),
     supabase.from("accessibility_profiles").select(KOLOM_PROFIL).eq("user_id", user.id).maybeSingle(),
-    supabase.from("reports").select("report_id", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("verifications").select("verification_id", { count: "exact", head: true }).eq("user_id", user.id),
+    ambilRiwayat(supabase, user.id, halaman).catch(() => null),
   ]);
+  if (riwayat && halaman > riwayat.totalHalaman) redirect(tautanHalaman(riwayat.totalHalaman));
 
   const nama = pengguna.data?.nama ?? user.email ?? "Pengguna";
   const bergabung = pengguna.data?.tanggal_daftar
     ? new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(new Date(pengguna.data.tanggal_daftar))
     : null;
   const ringkasan = profil.data ? ringkasProfil(dariBaris(profil.data)) : null;
-  const jumlahLaporan = laporan.count ?? 0;
-  const jumlahVerifikasi = verifikasi.count ?? 0;
-  const aktivitasTerbaca = !laporan.error && !verifikasi.error;
+  const statistik = riwayat?.statistik;
+  const awal = riwayat ? (riwayat.halaman - 1) * PER_HALAMAN + 1 : 0;
+  const akhir = riwayat ? awal + riwayat.riwayat.length - 1 : 0;
 
   return (
     <>
@@ -76,6 +86,13 @@ export default async function Page() {
                   <p className="font-judul text-judul-3 wrap-break-word text-tinta">{nama}</p>
                   <p className="text-kecil wrap-anywhere text-teks-sekunder">{emailBisaDipenggal(user.email ?? "")}</p>
                   {bergabung && <p className="text-kecil text-teks-sekunder">Bergabung sejak {bergabung}</p>}
+                  {statistik && (
+                    <p className="mt-1 flex flex-wrap gap-x-4 font-angka text-kecil text-teks-sekunder">
+                      <span className="whitespace-nowrap">{statistik.laporan} laporan</span>
+                      <span className="whitespace-nowrap">{statistik.verifikasi} verifikasi</span>
+                      <span className="whitespace-nowrap">{statistik.foto} foto</span>
+                    </p>
+                  )}
                 </div>
               </section>
 
@@ -128,20 +145,29 @@ export default async function Page() {
             </div>
 
             <section
-              aria-labelledby="judul-aktivitas"
+              aria-labelledby="judul-riwayat"
               className="flex flex-col gap-4 rounded-kartu border border-garis-dekoratif bg-latar p-5 sm:p-6"
             >
-              <h2 id="judul-aktivitas" className="font-judul text-judul-3 text-tinta">
-                Kontribusi
-              </h2>
-              {!aktivitasTerbaca ? (
-                <p className="text-isi text-teks-sekunder">Data kontribusi gagal dimuat. Muat ulang halaman ini.</p>
-              ) : jumlahLaporan + jumlahVerifikasi === 0 ? (
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="judul-riwayat" className="font-judul text-judul-3 text-tinta lg:text-judul-2">
+                  Riwayat kontribusi
+                </h2>
+                {riwayat && riwayat.statistik.laporan > 0 && (
+                  <p className="font-angka text-kecil text-teks-sekunder">
+                    {awal}–{akhir} dari {riwayat.statistik.laporan} laporan
+                  </p>
+                )}
+              </div>
+              {!riwayat ? (
+                <p role="alert" className="text-isi text-teks-sekunder">
+                  Riwayat kontribusi gagal dimuat. Muat ulang halaman ini.
+                </p>
+              ) : riwayat.statistik.laporan === 0 ? (
                 <div className="flex flex-col items-start gap-4">
                   <div className="flex items-start gap-3">
                     <ClipboardList aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-teks-sekunder" />
                     <div className="flex flex-col gap-1">
-                      <p className="text-isi font-bold text-tinta">Belum ada laporan atau verifikasi</p>
+                      <p className="text-isi font-bold text-tinta">Belum ada laporan</p>
                       <p className="text-isi text-teks-sekunder">
                         Laporan tentang undakan, pintu, atau toilet di tempat yang kamu kunjungi membantu orang lain
                         tahu sebelum berangkat.
@@ -153,22 +179,15 @@ export default async function Page() {
                   </TautanTombol>
                 </div>
               ) : (
-                <div className="flex flex-col gap-4">
-                  <dl className="grid grid-cols-2 gap-3">
-                    {[
-                      ["laporan dikirim", jumlahLaporan],
-                      ["verifikasi diberikan", jumlahVerifikasi],
-                    ].map(([label, nilai]) => (
-                      <div key={String(label)} className="flex flex-col-reverse rounded-kontrol bg-permukaan p-3">
-                        <dt className="text-kecil text-teks-sekunder">{label}</dt>
-                        <dd className="font-angka text-judul-2 font-semibold text-tinta">{nilai}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <p className="text-kecil text-teks-sekunder">
-                    Daftar rincian laporan beserta status verifikasinya belum tersedia di halaman ini.
-                  </p>
-                </div>
+                <>
+                  <DaftarRiwayat riwayat={riwayat.riwayat} />
+                  <Paginasi
+                    label="Halaman riwayat"
+                    halaman={riwayat.halaman}
+                    totalHalaman={riwayat.totalHalaman}
+                    tautan={tautanHalaman}
+                  />
+                </>
               )}
             </section>
           </div>
