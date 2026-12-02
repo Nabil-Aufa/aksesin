@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { penandaKesesuaian } from "@/components/ui/Chip";
+import { kelasTeksNada } from "@/components/tempat/HasilRingkas";
 import type { KategoriKesesuaian } from "@/types/status";
 
 type Tautan = { label: string; href: string };
@@ -50,11 +51,20 @@ export function KartuSkorKesesuaian(props: KartuSkorProps) {
     return <BannerAjakan keadaan={props.keadaan} deskripsi={props.deskripsi} tautan={props.tautan} />;
   }
 
+  const { ikon: Ikon, label, nada } = penandaKesesuaian[props.kategori];
   return (
-    <section className="flex flex-col overflow-hidden rounded-kartu border border-garis-dekoratif bg-latar">
-      <KepalaSkor skor={props.skor} kategori={props.kategori} />
-      <div className="flex flex-col gap-3 p-5">
-        <p className="text-isi font-bold text-tinta">{props.deskripsi}</p>
+    <section className="flex items-start gap-4 rounded-kontrol border border-garis-dekoratif bg-latar p-5">
+      <p className="flex size-14 shrink-0 items-center justify-center rounded-kontrol bg-sinyal font-judul text-judul-1 text-tinta">
+        {props.skor}
+        <span className="sr-only"> dari 100</span>
+      </p>
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className={`flex items-center gap-1 font-judul text-judul-3 ${kelasTeksNada[nada]}`}>
+          <Ikon aria-hidden="true" className="size-5 shrink-0" />
+          {label}
+        </h2>
+        <p className="text-isi text-tinta">{props.deskripsi}</p>
+        <p className="text-kecil text-teks-sekunder">Skor kesesuaian dari 100</p>
         <TautanAksi tautan={props.tautan} />
       </div>
     </section>
@@ -92,26 +102,5 @@ function TautanAksi({ tautan }: { tautan: Tautan }) {
       {tautan.label}
       <ArrowRight aria-hidden="true" className="size-5" />
     </Link>
-  );
-}
-
-function KepalaSkor({ skor, kategori }: { skor: number; kategori: KategoriKesesuaian }) {
-  const { ikon: Ikon, label } = penandaKesesuaian[kategori];
-  return (
-    <div className="flex items-center gap-4 bg-sinyal p-5 text-tinta">
-      <p className="font-judul text-skor">
-        {skor}
-        <span className="sr-only"> dari 100</span>
-      </p>
-      <div className="flex flex-col gap-1">
-        <h2 className="flex items-center gap-1 font-judul text-judul-3">
-          <Ikon aria-hidden="true" className="size-5" />
-          {label}
-        </h2>
-        <p aria-hidden="true" className="text-kecil">
-          dari 100 · skor kesesuaian
-        </p>
-      </div>
-    </div>
   );
 }

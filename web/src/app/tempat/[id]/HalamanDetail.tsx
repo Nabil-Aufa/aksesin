@@ -16,7 +16,6 @@ import {
 import { HeaderDesktop } from "@/components/navigasi/HeaderDesktop";
 import { AppBar } from "@/components/ui/AppBar";
 import { BarisFasilitas } from "@/components/tempat/BarisFasilitas";
-import { KartuSkorKesesuaian } from "@/components/tempat/KartuSkorKesesuaian";
 import { KotakInfo } from "@/components/ui/KotakInfo";
 import { PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { TautanTombol, Tombol } from "@/components/ui/Tombol";
@@ -27,6 +26,8 @@ import {
   TempatTidakDitemukan,
   type DetailTempat,
 } from "@/lib/tempat/detail";
+import { PanelKesesuaian, tautanMasuk } from "@/components/tempat/PanelKesesuaian";
+import { ambilKesesuaian, type KeadaanKesesuaian } from "@/lib/tempat/kesesuaian";
 
 const JUMLAH_AWAL_HP = 4;
 
@@ -53,6 +54,24 @@ export function HalamanDetail({ id }: { id: string }) {
       });
     return () => pembatal.abort();
   }, [id, kunci]);
+
+  const [percobaanKesesuaian, setPercobaanKesesuaian] = useState(0);
+  const [kesesuaian, setKesesuaian] = useState<{
+    kunci: string;
+    keadaan: KeadaanKesesuaian;
+  } | null>(null);
+  const kunciKesesuaian = `${id}|${percobaanKesesuaian}`;
+
+  useEffect(() => {
+    const pembatal = new AbortController();
+    ambilKesesuaian(id, pembatal.signal)
+      .then((keadaan) => setKesesuaian({ kunci: kunciKesesuaian, keadaan }))
+      .catch((galat: unknown) => {
+        if (galat instanceof DOMException && galat.name === "AbortError") return;
+        setKesesuaian({ kunci: kunciKesesuaian, keadaan: { jenis: "galat" } });
+      });
+    return () => pembatal.abort();
+  }, [id, kunciKesesuaian]);
 
   const memuat = respons?.kunci !== kunci;
 
@@ -100,7 +119,11 @@ export function HalamanDetail({ id }: { id: string }) {
               Koneksi terputus atau server sedang sibuk.
             </PesanKeadaan>
           ) : (
-            <IsiDetail data={respons.data} />
+            <IsiDetail
+              data={respons.data}
+              kesesuaian={kesesuaian?.kunci === kunciKesesuaian ? kesesuaian.keadaan : { jenis: "memuat" }}
+              onCobaLagiKesesuaian={() => setPercobaanKesesuaian((n) => n + 1)}
+            />
           )}
         </div>
       </main>
@@ -108,7 +131,13 @@ export function HalamanDetail({ id }: { id: string }) {
   );
 }
 
-export function IsiDetail({ data }: { data: DetailTempat }) {
+type IsiDetailProps = {
+  data: DetailTempat;
+  kesesuaian: KeadaanKesesuaian;
+  onCobaLagiKesesuaian?: () => void;
+};
+
+export function IsiDetail({ data, kesesuaian, onCobaLagiKesesuaian }: IsiDetailProps) {
   const [semuaTerlihat, setSemuaTerlihat] = useState(false);
   const { tempat, fasilitas } = data;
   const tersedia = fasilitas.filter((f) => f.status !== "tidak_diketahui");
@@ -165,17 +194,13 @@ export function IsiDetail({ data }: { data: DetailTempat }) {
               </p>
             </KotakInfo>
           ) : (
-            <>
-              <KartuSkorKesesuaian
-                keadaan="belum-login"
-                tautan={{ label: "Cek kecocokan", href: tautanMasuk(tempat.id) }}
-              />
-              {belumAda.length > 0 && (
-                <KotakInfo>
-                  <p>{pesanDataKosong(belumAda.map((f) => f.nama))}</p>
-                </KotakInfo>
-              )}
-            </>
+            <PanelKesesuaian
+              kesesuaian={kesesuaian}
+              idTempat={tempat.id}
+              tautanLapor={tautanLapor}
+              pesanKosong={pesanDataKosong(belumAda.map((f) => f.nama))}
+              onCobaLagi={onCobaLagiKesesuaian}
+            />
           )}
           <div className="hidden gap-3 lg:flex">
             <TautanTombol href={tautanLapor} className="flex-1">
@@ -262,8 +287,4 @@ function KerangkaDetail() {
       </div>
     </div>
   );
-}
-
-function tautanMasuk(idTempat: string) {
-  return `/masuk?kembali=${encodeURIComponent(`/tempat/${encodeURIComponent(idTempat)}`)}`;
 }
