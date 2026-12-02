@@ -48,7 +48,7 @@ export function BarisFasilitas({ fasilitas, href }: BarisFasilitasProps) {
   return (
     <Link
       href={href}
-      className="flex min-h-19 items-center gap-4 rounded-kontrol px-1 py-4 hover:bg-permukaan lg:px-2"
+      className="flex min-h-19 items-center gap-3 rounded-kontrol px-1 py-4 hover:bg-permukaan sm:gap-4 lg:px-2"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-kontrol bg-primer-muda text-primer">
         <Ikon aria-hidden="true" className="size-6" />
@@ -72,8 +72,12 @@ export function BarisFasilitas({ fasilitas, href }: BarisFasilitasProps) {
           )}
           {keteranganKepercayaan(fasilitas)}
         </span>
+        <span className="mt-1 sm:hidden">
+          <span className="sr-only">Status: </span>
+          <ChipStatusFasilitas status={fasilitas.status} />
+        </span>
       </span>
-      <span className="shrink-0">
+      <span className="hidden shrink-0 sm:block">
         <span className="sr-only">Status: </span>
         <ChipStatusFasilitas status={fasilitas.status} />
       </span>
