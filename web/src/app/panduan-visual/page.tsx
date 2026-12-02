@@ -12,6 +12,8 @@ import {
 import { GambarTempat } from "@/components/ui/GambarTempat";
 import { KolomIsian } from "@/components/ui/KolomIsian";
 import { Tombol } from "@/components/ui/Tombol";
+import { PanelKesesuaian } from "@/components/tempat/PanelKesesuaian";
+import { penilaianContoh } from "@/lib/tempat/kesesuaian";
 import type {
   KategoriKesesuaian,
   StatusFasilitas,
@@ -56,6 +58,15 @@ const fotoContoh =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="gray"/></svg>',
   );
+
+const contohPenilaian = [
+  { judul: "Belum masuk", keadaan: { jenis: "belum-login" } },
+  { judul: "Belum punya profil", keadaan: { jenis: "belum-profil" } },
+  { judul: "K3: sebagian sesuai, data belum lengkap", keadaan: { jenis: "hasil", hasil: penilaianContoh.K3 } },
+  { judul: "K5: data berkepercayaan rendah diabaikan", keadaan: { jenis: "hasil", hasil: penilaianContoh.K5 } },
+  { judul: "K2: tidak sesuai", keadaan: { jenis: "hasil", hasil: penilaianContoh.K2 } },
+  { judul: "K6: belum cukup data", keadaan: { jenis: "hasil", hasil: penilaianContoh.K6 } },
+] as const;
 
 function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
@@ -153,6 +164,23 @@ export default function PanduanVisualPage() {
             ]}
           />
           <GambarTempat src="/tidak-ada.jpg" alt="Contoh foto yang gagal dimuat" />
+        </Bagian>
+        <Bagian judul="Penilaian kesesuaian">
+          <p className="text-kecil text-teks-sekunder">
+            Contoh memakai kasus uji di dokumen 05, untuk profil kursi roda manual.
+          </p>
+          {contohPenilaian.map(({ judul, keadaan }, i) => (
+            <div key={judul} className="flex flex-col gap-3">
+              <h3 className="text-judul-3">{judul}</h3>
+              <PanelKesesuaian
+                kesesuaian={keadaan}
+                idTempat="contoh-perpustakaan-ugm"
+                tautanLapor="/tempat/contoh-perpustakaan-ugm/lapor"
+                pesanKosong={null}
+                idRincian={`rincian-contoh-${i}`}
+              />
+            </div>
+          ))}
         </Bagian>
       </main>
     </>

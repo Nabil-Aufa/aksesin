@@ -5,7 +5,7 @@ import { IsiDetail } from "./HalamanDetail";
 
 function render(idTempat: string) {
   const wadah = document.createElement("div");
-  wadah.innerHTML = renderToStaticMarkup(<IsiDetail data={detailContoh(idTempat)!} />);
+  wadah.innerHTML = renderToStaticMarkup(<IsiDetail data={detailContoh(idTempat)!} kesesuaian={{ jenis: "belum-login" }} />);
   return wadah;
 }
 
