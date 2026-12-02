@@ -1,11 +1,11 @@
 name: Deploy Web ke Vercel
 
 on:
-  push:
+  # Production baru di-deploy setelah CI di main lulus.
+  workflow_run:
+    workflows: [CI Aksesin]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'web/**'
-      - '.github/workflows/deploy-web.yml'
   pull_request:
     branches: [main]
     paths:
@@ -19,7 +19,8 @@ permissions:
 
 concurrency:
   group: deploy-web-${{ github.ref }}
-  cancel-in-progress: true
+  # Hanya pratinjau PR yang boleh dibatalkan. Deploy production dibiarkan selesai.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -30,6 +31,9 @@ env:
 jobs:
   deploy:
     name: Deploy ke Vercel
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -49,9 +53,25 @@ jobs:
       - name: Ambil kode dari repositori
         if: steps.cek.outputs.ada == 'true'
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      # workflow_run tidak mendukung filter paths, jadi perubahan web diperiksa manual.
+      - name: Periksa perubahan web di main
+        if: steps.cek.outputs.ada == 'true' && github.event_name == 'workflow_run'
+        id: perubahan
+        working-directory: .
+        run: |
+          if git diff --quiet HEAD~1 HEAD -- web .github/workflows/deploy-web.yml; then
+            echo "ada=false" >> "$GITHUB_OUTPUT"
+            echo "Tidak ada perubahan di web/. Deploy production dilewati."
+          else
+            echo "ada=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Siapkan Node.js
-        if: steps.cek.outputs.ada == 'true'
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -59,10 +79,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Tentukan lingkungan
-        if: steps.cek.outputs.ada == 'true'
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
         id: lingkungan
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
             echo "nama=production" >> "$GITHUB_OUTPUT"
             echo "flag=--prod" >> "$GITHUB_OUTPUT"
           else
@@ -71,15 +91,15 @@ jobs:
           fi
 
       - name: Ambil pengaturan proyek Vercel
-        if: steps.cek.outputs.ada == 'true'
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
         run: npx --yes "$VERCEL_CLI" pull --yes --environment=${{ steps.lingkungan.outputs.nama }} --token="$VERCEL_TOKEN"
 
       - name: Build
-        if: steps.cek.outputs.ada == 'true'
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
         run: npx --yes "$VERCEL_CLI" build ${{ steps.lingkungan.outputs.flag }} --token="$VERCEL_TOKEN"
 
       - name: Deploy
-        if: steps.cek.outputs.ada == 'true'
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false'
         id: deploy
         run: |
           url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt ${{ steps.lingkungan.outputs.flag }} --token="$VERCEL_TOKEN")
@@ -87,7 +107,7 @@ jobs:
           echo "Deploy ${{ steps.lingkungan.outputs.nama }}: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tulis URL pratinjau di pull request
-        if: steps.cek.outputs.ada == 'true' && github.event_name == 'pull_request'
+        if: steps.cek.outputs.ada == 'true' && steps.perubahan.outputs.ada != 'false' && github.event_name == 'pull_request'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
