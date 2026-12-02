@@ -14,6 +14,7 @@ import { KolomIsian } from "@/components/ui/KolomIsian";
 import { Tombol } from "@/components/ui/Tombol";
 import { PanelKesesuaian } from "@/components/tempat/PanelKesesuaian";
 import { penilaianContoh } from "@/lib/tempat/kesesuaian";
+import { ContohFormulirProfil } from "./ContohFormulirProfil";
 import type {
   KategoriKesesuaian,
   StatusFasilitas,
@@ -165,6 +166,13 @@ export default function PanduanVisualPage() {
           />
           <GambarTempat src="/tidak-ada.jpg" alt="Contoh foto yang gagal dimuat" />
         </Bagian>
+        <Bagian judul="Formulir profil kebutuhan">
+          <p className="text-kecil text-teks-sekunder">
+            Formulir yang sama dengan halaman /profil-kebutuhan. Coba kosongkan atau isi ukuran di luar batas, lalu tekan Simpan profil.
+          </p>
+          <ContohFormulirProfil />
+        </Bagian>
+
         <Bagian judul="Penilaian kesesuaian">
           <p className="text-kecil text-teks-sekunder">
             Contoh memakai kasus uji di dokumen 05, untuk profil kursi roda manual.

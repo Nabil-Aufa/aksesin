@@ -1,20 +1,22 @@
 import { useId, type InputHTMLAttributes } from "react";
 import { CircleAlert } from "lucide-react";
 
-type KolomIsianProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
+type KolomIsianProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   keterangan?: string;
   galat?: string;
 };
 
 export function KolomIsian({
+  id: idLuar,
   label,
   keterangan,
   galat,
   className = "",
   ...props
 }: KolomIsianProps) {
-  const id = useId();
+  const idBawaan = useId();
+  const id = idLuar ?? idBawaan;
   const idKeterangan = keterangan ? `${id}-keterangan` : undefined;
   const idGalat = galat ? `${id}-galat` : undefined;
   const dijelaskanOleh =
