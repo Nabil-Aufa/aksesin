@@ -126,7 +126,7 @@ export function IsiDetail({ data }: { data: DetailTempat }) {
   return (
     <>
       <title>{`${tempat.nama} | Aksesin`}</title>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:gap-x-10 lg:gap-y-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:gap-x-10 lg:gap-y-6">
         <div className="flex flex-col gap-2 lg:col-start-1 lg:row-start-1">
           {tempat.kategori && (
             <p className="text-kecil font-bold text-teks-sekunder">{tempat.kategori}</p>
@@ -248,7 +248,7 @@ export function IsiDetail({ data }: { data: DetailTempat }) {
 function KerangkaDetail() {
   const balok = "animate-pulse rounded-kontrol bg-garis-dekoratif motion-reduce:animate-none";
   return (
-    <div role="status" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:gap-10">
+    <div role="status" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:gap-10">
       <span className="sr-only">Memuat detail tempat...</span>
       <div aria-hidden="true" className="flex flex-col gap-3">
         <span className={`h-4 w-32 ${balok}`} />
