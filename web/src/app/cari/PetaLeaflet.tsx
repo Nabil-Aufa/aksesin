@@ -46,6 +46,7 @@ export default function PetaLeaflet({ tempat, idTerpilih, onPilih }: PetaLeaflet
   const peta = useRef<L.Map | null>(null);
   const lapisan = useRef<L.LayerGroup | null>(null);
   const pilih = useRef(onPilih);
+  const daftarPenanda = useRef(new Map<string, { penanda: L.Marker; tempat: RingkasanTempat }>());
 
   useEffect(() => {
     pilih.current = onPilih;
@@ -71,26 +72,42 @@ export default function PetaLeaflet({ tempat, idTerpilih, onPilih }: PetaLeaflet
   }, []);
 
   useEffect(() => {
-    const instans = peta.current;
     const grup = lapisan.current;
-    if (!instans || !grup) return;
+    if (!peta.current || !grup) return;
     grup.clearLayers();
+    const baru = new Map<string, { penanda: L.Marker; tempat: RingkasanTempat }>();
     for (const t of tempat) {
       const kunci = kunciTempat(t);
-      const terpilih = kunci === idTerpilih;
-      L.marker([t.latitude, t.longitude], {
+      const penanda = L.marker([t.latitude, t.longitude], {
         icon: L.divIcon({
-          html: htmlPenanda(t, terpilih),
+          html: htmlPenanda(t, false),
           className: "",
           iconSize: null as unknown as L.PointExpression,
         }),
         title: `${t.nama}, ${ringkasanPenanda(t)}`,
         alt: `${t.nama}, ${ringkasanPenanda(t)}`,
         keyboard: true,
-        zIndexOffset: terpilih ? 1000 : 0,
       })
         .on("click", () => pilih.current(kunci))
+        .on("keypress", (e: L.LeafletKeyboardEvent) => {
+          const tombol = e.originalEvent.key;
+          if (tombol === "Enter" || tombol === " ") {
+            e.originalEvent.preventDefault();
+            pilih.current(kunci);
+          }
+        })
         .addTo(grup);
+      baru.set(kunci, { penanda, tempat: t });
+    }
+    daftarPenanda.current = baru;
+  }, [tempat]);
+
+  useEffect(() => {
+    for (const [kunci, { penanda, tempat: t }] of daftarPenanda.current) {
+      const terpilih = kunci === idTerpilih;
+      const elemen = penanda.getElement();
+      if (elemen) elemen.innerHTML = htmlPenanda(t, terpilih);
+      penanda.setZIndexOffset(terpilih ? 1000 : 0);
     }
   }, [tempat, idTerpilih]);
 
