@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(24);
+select plan(26);
 
 -- Data awal dibuat sebagai pemilik basis data, sebelum berganti peran.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -117,6 +117,20 @@ select lives_ok(
   $$ insert into storage.objects (bucket_id, name)
      values ('foto-laporan', 'aaaaaaaa-0000-4000-8000-000000000001/pintu.jpg') $$,
   'Pengguna dapat mengunggah foto ke foldernya sendiri'
+);
+
+-- Pengguna B, pemilik laporan yang ditolak
+select set_config('request.jwt.claims', '{"sub": "bbbbbbbb-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+
+select ok(
+  exists (select 1 from reports where report_id = 'eeeeeeee-0000-4000-8000-00000000000c'),
+  'Pemilik dapat melihat laporannya sendiri yang ditolak'
+);
+
+select set_config('request.jwt.claims', '{"sub": "aaaaaaaa-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+select ok(
+  not exists (select 1 from reports where report_id = 'eeeeeeee-0000-4000-8000-00000000000c'),
+  'Pengguna lain tetap tidak melihat laporan yang ditolak'
 );
 
 -- Moderator

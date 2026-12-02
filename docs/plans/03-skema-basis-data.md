@@ -318,7 +318,7 @@ Semua tabel mengaktifkan row level security. Server aplikasi web yang memakai `S
 | `places` | Publik | Server | Moderator | Tidak ada |
 | `feature_types` | Publik | Tidak ada | Tidak ada | Tidak ada |
 | `place_features` | Publik | Server dan trigger | Trigger dan moderator | Tidak ada |
-| `reports` | Publik, kecuali `ditolak`. Moderator melihat semua | Pengguna login untuk dirinya, dengan `status_moderasi` `aktif` | Moderator, kolom `status_moderasi` saja | Tidak ada |
+| `reports` | Publik, kecuali `ditolak`. Moderator dan pemiliknya melihat semua | Pengguna login untuk dirinya, dengan `status_moderasi` `aktif` | Moderator, kolom `status_moderasi` saja | Tidak ada |
 | `photos` | Publik jika laporannya terlihat | Pemilik laporan, dengan `status_deteksi` `menunggu` | Server | Tidak ada |
 | `ai_detections` | Publik jika fotonya terlihat | Server | Tidak ada | Tidak ada |
 | `verifications` | Publik | Pengguna login, bukan pemilik laporan, sekali per laporan | Tidak ada | Diri sendiri |
