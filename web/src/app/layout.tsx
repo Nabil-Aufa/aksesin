@@ -1,30 +1,31 @@
 import type { Metadata } from "next";
-import {
-  Atkinson_Hyperlegible_Next,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { PengumumanProfil } from "@/components/navigasi/PengumumanProfil";
 import { PenyediaSesi } from "@/lib/auth/sesi";
 import "./globals.css";
 
-const fontJudul = Plus_Jakarta_Sans({
+// Font disimpan di repo (subset latin dari Google Fonts, lisensi OFL di folder fonts),
+// supaya build tidak gagal saat Google Fonts tidak bisa dihubungi.
+const fontJudul = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
   variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "200 800",
+  display: "swap",
 });
 
-const fontIsi = Atkinson_Hyperlegible_Next({
+const fontIsi = localFont({
+  src: "./fonts/atkinson-hyperlegible-next-latin.woff2",
   variable: "--font-atkinson-hyperlegible",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: "200 800",
+  display: "swap",
 });
 
-const fontAngka = JetBrains_Mono({
+const fontAngka = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["600"],
+  weight: "100 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
