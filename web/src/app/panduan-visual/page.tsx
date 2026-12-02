@@ -104,7 +104,7 @@ export default function PanduanVisualPage() {
         <Bagian judul="Tipografi">
           <ul className="flex flex-col gap-2">
             {tokenTeks.map(([nama, kelas]) => (
-              <li key={nama} className={kelas}>
+              <li key={nama} className={`wrap-break-word ${kelas}`}>
                 {nama}: Perpustakaan Pusat UGM
               </li>
             ))}
