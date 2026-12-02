@@ -34,18 +34,17 @@ Workflow `.github/workflows/build-ai.yml` membangun image dari `ai-service/`:
 Container app tidak menarik image baru secara otomatis. Setelah workflow selesai, perbarui container app lewat portal:
 
 1. Buka container app `aksesin-ai`, lalu **App**, **Containers**, **Edit and deploy**.
-2. Pilih container `aksesin-ai`, klik **Edit**, lalu ganti **Image and tag** ke tag `sha-...` yang tertulis di ringkasan workflow.
-3. Klik **Save**, lalu **Create**. Azure membuat revision baru dan memindahkan traffic ke sana.
+2. Biarkan **Name / suffix** kosong. Environment Express menolak revision dengan nama buatan sendiri.
+3. Pilih container `aksesin-ai`, klik **Edit**, lalu ganti **Image and tag** ke tag `sha-...` yang tertulis di ringkasan workflow.
+4. Klik **Save**, lalu **Create**. Azure membuat revision baru dan memindahkan traffic ke sana.
 
 Pakai tag `sha-...`, bukan `latest`, supaya setiap revision dapat ditelusuri ke commit asalnya.
 
 ### Peralihan dari Docker Hub
 
-Saat ini container app masih memakai `docker.io/naylathalita/aksesin-ai:latest`, yang di-push manual. Setelah workflow pertama kali berjalan di `main`:
+Selesai pada 2 Desember 2026. Container app kini menarik `ghcr.io/nabil-aufa/aksesin-ai:latest`, yang isinya sama dengan `sha-cd60de9` (hasil merge #55). Revision berikutnya memakai tag `sha-...` sesuai langkah di atas. Image Docker Hub `docker.io/naylathalita/aksesin-ai` tidak dipakai lagi.
 
-1. Pemilik repositori membuka **Packages**, `aksesin-ai`, **Package settings**, lalu mengubah visibilitas menjadi **Public**. Package baru di GHCR selalu privat, dan container app tidak memakai kredensial registry.
-2. Ganti image container app ke `ghcr.io/nabil-aufa/aksesin-ai:sha-...` dengan langkah di atas. Pada formulir, isi **Registry login server** dengan `ghcr.io` dan **Image type** dengan **Public**.
-3. Image Docker Hub tidak dipakai lagi.
+Package `aksesin-ai` di GHCR sudah publik, sehingga container app dapat menariknya tanpa kredensial registry. Pada formulir container, **Image source** diisi **Docker Hub or other registries**, **Image type** **Public**, dan **Registry login server** `ghcr.io`.
 
 ## Variabel lingkungan
 
@@ -89,4 +88,5 @@ Dengan replika minimum 0, permintaan pertama setelah layanan diam akan lebih lam
 
 - Subscription Azure for Students hanya boleh membuat resource di region `indonesiacentral`, `malaysiawest`, `eastasia`, `indiasouthcentral`, dan `australiaeast`. Daftarnya terlihat di Policy, Assignments, "Allowed resource deployment regions".
 - Environment Container Apps jenis Express tidak mendukung log ke Azure Monitor. Saat membuat environment, pilih **Don't save logs** di tab Monitoring. Log tetap bisa dilihat langsung lewat Log stream.
+- Environment Express tidak mendukung nama revision buatan sendiri. Jika **Name / suffix** diisi, pembuatan revision gagal dengan pesan "Revision Suffix is not supported for container app 'aksesin-ai' on express environments".
 - Ingress harus diatur **Accepting traffic from anywhere**. Jika masih "Limited to Container Apps Environment", semua permintaan dari luar dijawab 404 `{"error":"Not found"}`.
