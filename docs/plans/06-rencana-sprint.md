@@ -77,8 +77,8 @@ Tugas project manager di Sprint 0, tanpa issue:
 | Issue | Judul | Pemilik | Prioritas | Bergantung pada | Acuan |
 |---|---|---|---|---|---|
 | #12 | Menyiapkan deployment otomatis frontend dan layanan AI | Nayla | Inti | #38, #39 | [01](01-arsitektur.md) |
-| #13 | Mengimplementasikan pendaftaran, login, dan logout | Gilbert | Inti | #38, #11 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
-| #15 | Menerapkan pembedaan hak akses antar peran | Gilbert | Inti | #11 | [03](03-skema-basis-data.md) |
+| #13 | Mengimplementasikan pendaftaran, login, dan logout | Nayla (dialihkan dari Gilbert) | Inti | #38, #11 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
+| #15 | Menerapkan pembedaan hak akses antar peran | Nayla (dialihkan dari Gilbert) | Inti | #11 | [03](03-skema-basis-data.md) |
 | #16 | Mengintegrasikan sumber data tempat dari OpenStreetMap | Gilbert | Inti | #38, #11 | [04](04-kontrak-api.md) |
 | #14 | Membuat formulir profil kebutuhan aksesibilitas | Nayla | Inti | #13 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
 | #17 | Membangun halaman pencarian beserta peta interaktif | Nayla | Inti | #8. Kontrak #16 cukup untuk mulai | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
