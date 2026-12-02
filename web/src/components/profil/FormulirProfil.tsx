@@ -3,8 +3,8 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Accessibility, Footprints, PersonStanding, Zap, type LucideIcon } from "lucide-react";
 import { KolomIsian } from "@/components/ui/KolomIsian";
-import { KotakInfo } from "@/components/ui/KotakInfo";
 import { PilihanKartu } from "@/components/ui/PilihanKartu";
+import { RingkasanGalat } from "@/components/ui/RingkasanGalat";
 import { TautanTombol, Tombol } from "@/components/ui/Tombol";
 import {
   BATAS_PINTU,
@@ -100,26 +100,11 @@ export function FormulirProfil({ nilaiAwal, tautanBatal, onSimpan }: FormulirPro
       onSubmit={kirim}
       className="flex flex-col gap-8 sm:rounded-kontrol sm:border sm:border-garis-dekoratif sm:bg-latar sm:p-10"
     >
-      {(daftarGalat.length > 0 || pesanUmum) && (
-        <div ref={ringkasan} tabIndex={-1} role="alert">
-          <KotakInfo jenis="galat">
-            <p className="font-bold text-bahaya">
-              {daftarGalat.length > 0 ? `Ada ${daftarGalat.length} isian yang perlu diperbaiki` : pesanUmum}
-            </p>
-            {daftarGalat.length > 0 && (
-              <ul className="flex flex-col gap-1">
-                {daftarGalat.map(([kolom, pesan]) => (
-                  <li key={kolom}>
-                    <a href={`#${idKolom[kolom] ?? ""}`} className="rounded-kontrol text-bahaya underline">
-                      {pesan}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </KotakInfo>
-        </div>
-      )}
+      <RingkasanGalat
+        ref={ringkasan}
+        pesanUmum={pesanUmum}
+        galat={daftarGalat.map(([kolom, pesan]) => ({ kolom, pesan, href: `#${idKolom[kolom] ?? ""}` }))}
+      />
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 font-judul text-judul-3 text-tinta">Alat bantu mobilitas utama</legend>
