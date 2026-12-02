@@ -97,7 +97,7 @@ export function BerandaInteraktif() {
                     className="min-h-13 w-full rounded-kontrol border border-garis-kontrol bg-latar pr-4 pl-12 text-isi text-tinta placeholder:text-teks-sekunder"
                   />
                 </label>
-                <Tombol type="submit" className="hidden sm:inline-flex">
+                <Tombol type="submit" className="max-sm:hidden">
                   Cari tempat
                 </Tombol>
               </form>
