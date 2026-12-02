@@ -7,6 +7,7 @@ import {
   galatPerKolom,
   keBaris,
   profilBawaan,
+  ringkasProfil,
   skemaProfilKebutuhan,
 } from "./skema";
 import { simpanProfil } from "./simpan";
@@ -236,5 +237,17 @@ describe("FormulirProfil", () => {
     expect(wadah.querySelector("label[for=kolom-undakan]")?.textContent).toBe("Tinggi undakan maksimum (cm)");
     expect(undakan.value).toBe("3");
     expect(pintu.value).toBe("80");
+  });
+});
+
+describe("ringkasProfil", () => {
+  test("menampilkan label alat bantu, ukuran dengan satuan, dan fasilitas wajib", () => {
+    expect(
+      ringkasProfil({ ...profilBawaan, tinggiUndakanMaksCm: 2.5, butuhRamp: true, butuhLift: true }),
+    ).toEqual({ alatBantu: "Kursi roda manual", undakanMaks: "2,5 cm", pintuMin: "80 cm", wajib: "Ramp, Lift" });
+  });
+
+  test("tanpa fasilitas wajib menulis Tidak ada", () => {
+    expect(ringkasProfil(profilBawaan).wajib).toBe("Tidak ada");
   });
 });

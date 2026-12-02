@@ -18,8 +18,15 @@ export async function ambilKesesuaian(
   if (respons.status === 409) return { jenis: "belum-profil" };
 
   const json = respons.headers.get("content-type")?.includes("application/json");
-  // Endpoint dari #29 dan login dari #13 belum ada. Selama itu, pengunjung dianggap belum masuk.
-  if (respons.status === 404 && !json) return { jenis: "belum-login" };
+  // Endpoint dari #29 belum ada. Selama itu, sesi dan profil dicek lewat endpoint profil,
+  // dan pengguna yang sudah punya profil melihat contoh penilaian.
+  if (respons.status === 404 && !json) {
+    const profil = await fetch("/api/saya/profil-kebutuhan", { signal });
+    if (profil.status === 401) return { jenis: "belum-login" };
+    if (profil.status === 404) return { jenis: "belum-profil" };
+    if (!profil.ok) throw new Error(`Profil kebutuhan gagal dimuat (${profil.status})`);
+    return { jenis: "hasil", hasil: penilaianContoh.K3 };
+  }
   if (!respons.ok) throw new Error(`Kesesuaian gagal dihitung (${respons.status})`);
   return { jenis: "hasil", hasil: await respons.json() };
 }

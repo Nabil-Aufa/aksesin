@@ -100,3 +100,34 @@ export function alamatKembaliAman(kembali: string | null | undefined) {
   if (!kembali.startsWith("/") || kembali.startsWith("//") || kembali.startsWith("/\\")) return null;
   return kembali;
 }
+
+export const LABEL_ALAT_BANTU: Record<JenisAlatBantu, string> = {
+  kursi_roda_manual: "Kursi roda manual",
+  kursi_roda_elektrik: "Kursi roda elektrik",
+  kruk_alat_bantu_jalan: "Tongkat atau kruk",
+  tanpa_alat_bantu: "Tanpa alat bantu",
+};
+
+export type KunciFasilitas = "butuhRamp" | "butuhJalurBebasTangga" | "butuhToiletAksesibel" | "butuhLift" | "butuhParkirAksesibel";
+
+export const FASILITAS_WAJIB: { kunci: KunciFasilitas; label: string }[] = [
+  { kunci: "butuhRamp", label: "Ramp" },
+  { kunci: "butuhJalurBebasTangga", label: "Jalur bebas tangga" },
+  { kunci: "butuhToiletAksesibel", label: "Toilet aksesibel" },
+  { kunci: "butuhLift", label: "Lift" },
+  { kunci: "butuhParkirAksesibel", label: "Parkir aksesibel" },
+];
+
+function angkaCmTeks(n: number) {
+  return `${n.toLocaleString("id-ID", { maximumFractionDigits: 1 })} cm`;
+}
+
+export function ringkasProfil(profil: ProfilKebutuhan) {
+  const wajib = FASILITAS_WAJIB.filter((f) => profil[f.kunci]).map((f) => f.label);
+  return {
+    alatBantu: LABEL_ALAT_BANTU[profil.jenisAlatBantu],
+    undakanMaks: angkaCmTeks(profil.tinggiUndakanMaksCm),
+    pintuMin: angkaCmTeks(profil.lebarPintuMinCm),
+    wajib: wajib.length > 0 ? wajib.join(", ") : "Tidak ada",
+  };
+}

@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import { Suspense } from "react";
 import { PengumumanProfil } from "@/components/navigasi/PengumumanProfil";
+import { PenyediaSesi } from "@/lib/auth/sesi";
 import "./globals.css";
 
 const fontJudul = Plus_Jakarta_Sans({
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Lewati ke konten utama
         </a>
-        {children}
+        <PenyediaSesi>{children}</PenyediaSesi>
         <Suspense>
           <PengumumanProfil />
         </Suspense>

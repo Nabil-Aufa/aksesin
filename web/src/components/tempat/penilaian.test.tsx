@@ -114,9 +114,20 @@ describe("ambilKesesuaian", () => {
     expect((await ambilKesesuaian("a")).jenis).toBe(jenis);
   });
 
-  test("endpoint yang belum ada dianggap belum masuk", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 404 })));
-    expect((await ambilKesesuaian("a")).jenis).toBe("belum-login");
+  test.each([
+    [401, "belum-login"],
+    [404, "belum-profil"],
+    [200, "hasil"],
+  ])("selama endpoint belum ada, status profil %i menjadi keadaan %s", async (status, jenis) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.endsWith("/kesesuaian")
+          ? new Response("<html>", { status: 404 })
+          : Response.json(status === 200 ? {} : { galat: { kode: "X" } }, { status }),
+      ),
+    );
+    expect((await ambilKesesuaian("a")).jenis).toBe(jenis);
   });
 
   test("respons 200 menjadi hasil penilaian", async () => {

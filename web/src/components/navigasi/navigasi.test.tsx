@@ -1,9 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { HeaderDesktop } from "./HeaderDesktop";
 import { NavBawah } from "./NavBawah";
 import { PratinjauPencocokan } from "@/components/tempat/PratinjauPencocokan";
 import { KartuSkorKesesuaian } from "@/components/tempat/KartuSkorKesesuaian";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: () => {}, refresh: () => {} }) }));
 
 function render(elemen: React.ReactElement) {
   const wadah = document.createElement("div");
@@ -26,6 +28,11 @@ describe("HeaderDesktop", () => {
     const tautan = teksTautan(render(<HeaderDesktop sudahMasuk />));
     expect(tautan).toContain("Saya");
     expect(tautan).not.toContain("Masuk");
+  });
+
+  test("pengguna yang sudah masuk melihat tombol Keluar", () => {
+    const tombol = [...render(<HeaderDesktop sudahMasuk />).querySelectorAll("button")].map((b) => b.textContent);
+    expect(tombol).toContain("Keluar");
   });
 
   test("kolom cari bisa disembunyikan untuk halaman yang sudah punya kolom cari utama", () => {
