@@ -1,0 +1,79 @@
+name: Build Image Layanan AI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-service/**'
+      - '.github/workflows/build-ai.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ai-service/**'
+      - '.github/workflows/build-ai.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-ai-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build dan push image ke GHCR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode dari repositori
+        uses: actions/checkout@v4
+
+      - name: Tentukan nama image
+        id: image
+        run: echo "nama=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aksesin-ai" >> "$GITHUB_OUTPUT"
+
+      - name: Tentukan tag image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.nama }}
+          tags: |
+            type=sha,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Siapkan Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Pull request hanya memastikan image bisa dibangun. Push dilakukan dari main.
+      - name: Masuk ke GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build dan push
+        uses: docker/build-push-action@v6
+        with:
+          context: ai-service
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Tulis ringkasan
+        if: github.event_name != 'pull_request'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "Image dipush ke GHCR:"
+            echo '```'
+            echo "$TAGS"
+            echo '```'
+            echo "Perbarui container app di Azure ke tag \`sha-...\` di atas. Lihat docs/deployment-azure.md."
+          } >> "$GITHUB_STEP_SUMMARY"
