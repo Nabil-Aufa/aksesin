@@ -513,23 +513,24 @@ Isi dengan padding 32 px 104 px 64 px, dua kolom dengan jarak 32 px, rata atas.
 
 1. Judul: label nama tempat "PERPUSTAKAAN UGM" `text-kecil font-bold uppercase text-teks-sekunder`, `<h1>` "Tambah laporan fasilitas" `text-judul-1`, sub "Satu laporan untuk satu fasilitas. Ukuran dan foto membuat laporanmu lebih dipercaya."
 2. Fieldset "1. Fasilitas apa yang kamu laporkan?": tujuh `PilihanKartu` radio dengan ikon fasilitas, tiga kolom, jarak 12 px, setinggi 56 px.
-3. Fieldset "2. Bagaimana kondisinya?": empat `PilihanKartu` radio, dua kolom.
+3. Fieldset "2. Bagaimana kondisinya?": tiga `PilihanKartu` radio, dua kolom. Ikon tetap tampil di HP.
 
    | Opsi | Ikon | Latar saat terpilih |
    |---|---|---|
    | Tersedia | `check` `sukses` | `sukses-latar` |
    | Terbatas | `triangle-alert` `peringatan` | `peringatan-latar` |
    | Tidak tersedia | `x` `bahaya` | `bahaya-latar` |
-   | Tidak tahu | `circle-question-mark` `teks-sekunder` | `permukaan` |
 
-4. Fieldset "3. Ukuran", hanya untuk akses masuk, lebar pintu, dan ramp. Bantuan menyesuaikan fasilitas, misalnya "Ukur bagian tersempit pintu saat terbuka penuh." `KolomIsian` angka selebar 360 px, misalnya "Lebar pintu (cm)".
-5. Fieldset "4. Foto bukti", bantuan "Maksimal 5 foto. Foto diperkecil otomatis sebelum diunggah.". Baris foto dengan jarak 12 px:
+   Rancangan memuat opsi keempat "Tidak tahu", tetapi tidak dipakai karena `reports.status_dilaporkan` dan kontrak `POST /api/laporan` menolak `tidak_diketahui`.
+4. Fieldset "3. Ukuran", hanya untuk akses masuk ("Tinggi undakan tertinggi (cm)", 0 sampai 100) dan lebar pintu ("Lebar pintu (cm)", 30 sampai 300), sesuai kontrak `POST /api/laporan`. Bantuan menyesuaikan fasilitas, misalnya "Ukur bagian tersempit pintu saat terbuka penuh." `KolomIsian` angka selebar 360 px. Untuk fasilitas lain fieldset ini tidak tampil dan nomor fieldset berikutnya bergeser.
+5. Fieldset "4. Foto bukti", bantuan "Opsional, paling banyak 5 foto. Foto diperkecil otomatis sebelum diunggah." Baris foto dengan jarak 12 px:
    - Foto terunggah: kotak 150 px `rounded-kontrol`. Tombol hapus 36 px bulat berlatar `latar` dengan ikon `trash-2` `bahaya` dan `aria-label="Hapus foto 1"` di kanan atas. Label "Terunggah" dengan ikon `check` `sukses` di kiri bawah. Tombol hapus diperbesar menjadi 44 px supaya memenuhi target sentuh.
    - Foto sedang diunggah: kotak 150 px dengan panel di bawah berisi "Mengunggah 64%" `font-angka text-mini` dan bar progres setinggi 6 px (`garis-dekoratif` dengan isi `primer`). Pakai `<progress>` atau `role="progressbar"`.
    - Tombol tambah: mengisi sisa lebar, setinggi 150 px, berlatar `permukaan` dengan garis putus-putus `garis-kontrol`. Ikon `camera` 32 px `primer`, "Ambil atau pilih foto" `text-isi font-bold text-primer`, dan "3 slot tersisa" `font-angka text-kecil text-teks-sekunder`.
-6. Aksi rata kanan dengan padding atas 20 px: `Tombol` teks "Batal" dan `Tombol` primer "Kirim laporan".
+6. "Catatan (opsional)" berupa `<textarea>` dengan penghitung karakter, maksimal 500 karakter. Kolom ini tidak ada di rancangan, tetapi tersedia di kontrak dan ditampilkan di halaman bukti.
+7. Aksi rata kanan dengan garis atas dan padding atas 20 px: `Tombol` teks "Batal" dan `Tombol` primer "Kirim laporan".
 
-**Panel deteksi AI**, lebar 420 px, `rounded-kartu` berlatar `latar`, padding 24 px, jarak 16 px. Panel ini muncul setelah foto pertama terunggah.
+**Panel deteksi AI**, lebar 420 px, `rounded-kartu` berlatar `latar`, padding 24 px, jarak 16 px. Belum dibuat: menurut kontrak, deteksi baru berjalan setelah laporan dikirim (#27), sehingga hasilnya ditampilkan di layar Laporan terkirim. Formulir untuk sementara satu kolom selebar 780 px.
 
 1. Kepala: wadah ikon 36 px `primer-muda` dengan ikon `scan-eye` `primer`, judul "Hasil deteksi AI · Foto 1" `text-judul-3`.
 2. `GambarTempat` setinggi 300 px dengan kotak deteksi.
@@ -547,7 +548,9 @@ Di HP, formulir dipecah menjadi empat langkah. Berlatar `latar`, dengan `AppBar`
 3. Isi langkah: `PilihanKartu` bertumpuk satu kolom setinggi 56 px, lalu `KolomIsian` ukuran jika ada.
 4. `Bilah Aksi`: `Tombol` sekunder "Kembali" dan `Tombol` primer "Lanjut ke foto" yang mengisi sisa lebar.
 
-Urutan langkah: Fasilitas, Kondisi, Foto, Periksa dan kirim. Saat pindah langkah, fokus pindah ke judul langkah.
+Urutan langkah: Fasilitas, Kondisi (beserta ukuran), Foto (beserta catatan), Periksa dan kirim. Saat pindah langkah, fokus pindah ke judul langkah. Langkah "Periksa dan kirim" berisi ringkasan `<dl>` dengan tombol "Ubah" per baris.
+
+Di HP, kotak tambah foto bertuliskan "Ambil foto" dan membuka kamera belakang (`capture="environment"`). Di bawahnya ada `Tombol` sekunder "Pilih dari galeri" untuk memilih beberapa foto sekaligus.
 
 ### Laporan terkirim
 

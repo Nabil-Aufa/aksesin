@@ -14,6 +14,7 @@ import { KolomIsian } from "@/components/ui/KolomIsian";
 import { Tombol } from "@/components/ui/Tombol";
 import { PanelKesesuaian } from "@/components/tempat/PanelKesesuaian";
 import { penilaianContoh } from "@/lib/tempat/kesesuaian";
+import { ContohFormulirLaporan } from "./ContohFormulirLaporan";
 import { ContohFormulirProfil } from "./ContohFormulirProfil";
 import type {
   KategoriKesesuaian,
@@ -171,6 +172,13 @@ export default function PanduanVisualPage() {
             Formulir yang sama dengan halaman /profil-kebutuhan. Coba kosongkan atau isi ukuran di luar batas, lalu tekan Simpan profil.
           </p>
           <ContohFormulirProfil />
+        </Bagian>
+
+        <Bagian judul="Formulir laporan">
+          <p className="text-kecil text-teks-sekunder">
+            Formulir yang sama dengan halaman /tempat/[id]/lapor. Unggahan dan pengiriman hanya disimulasikan, foto pertama mendapat contoh deteksi dan foto lain contoh deteksi gagal.
+          </p>
+          <ContohFormulirLaporan />
         </Bagian>
 
         <Bagian judul="Penilaian kesesuaian">
