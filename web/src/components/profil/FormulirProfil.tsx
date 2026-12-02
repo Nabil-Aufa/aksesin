@@ -9,28 +9,21 @@ import { TautanTombol, Tombol } from "@/components/ui/Tombol";
 import {
   BATAS_PINTU,
   BATAS_UNDAKAN,
+  FASILITAS_WAJIB,
   galatPerKolom,
+  LABEL_ALAT_BANTU,
   skemaProfilKebutuhan,
   type GalatPerKolom,
   type JenisAlatBantu,
+  type KunciFasilitas,
   type ProfilKebutuhan,
 } from "@/lib/profil/skema";
 
 const pilihanAlatBantu: { nilai: JenisAlatBantu; label: string; keterangan: string; ikon: LucideIcon }[] = [
-  { nilai: "kursi_roda_manual", label: "Kursi roda manual", keterangan: "Didorong sendiri atau pendamping", ikon: Accessibility },
-  { nilai: "kursi_roda_elektrik", label: "Kursi roda elektrik", keterangan: "Lebih berat, butuh pintu lebih lebar", ikon: Zap },
-  { nilai: "kruk_alat_bantu_jalan", label: "Tongkat atau kruk", keterangan: "Bisa melewati beberapa anak tangga", ikon: PersonStanding },
-  { nilai: "tanpa_alat_bantu", label: "Tanpa alat bantu", keterangan: "Berjalan sendiri, tetapi butuh jalur yang aman", ikon: Footprints },
-];
-
-type KunciFasilitas = "butuhRamp" | "butuhJalurBebasTangga" | "butuhToiletAksesibel" | "butuhLift" | "butuhParkirAksesibel";
-
-const pilihanFasilitas: { kunci: KunciFasilitas; label: string }[] = [
-  { kunci: "butuhRamp", label: "Ramp" },
-  { kunci: "butuhJalurBebasTangga", label: "Jalur bebas tangga" },
-  { kunci: "butuhToiletAksesibel", label: "Toilet aksesibel" },
-  { kunci: "butuhLift", label: "Lift" },
-  { kunci: "butuhParkirAksesibel", label: "Parkir aksesibel" },
+  { nilai: "kursi_roda_manual", label: LABEL_ALAT_BANTU.kursi_roda_manual, keterangan: "Didorong sendiri atau pendamping", ikon: Accessibility },
+  { nilai: "kursi_roda_elektrik", label: LABEL_ALAT_BANTU.kursi_roda_elektrik, keterangan: "Lebih berat, butuh pintu lebih lebar", ikon: Zap },
+  { nilai: "kruk_alat_bantu_jalan", label: LABEL_ALAT_BANTU.kruk_alat_bantu_jalan, keterangan: "Bisa melewati beberapa anak tangga", ikon: PersonStanding },
+  { nilai: "tanpa_alat_bantu", label: LABEL_ALAT_BANTU.tanpa_alat_bantu, keterangan: "Berjalan sendiri, tetapi butuh jalur yang aman", ikon: Footprints },
 ];
 
 const idKolom: Partial<Record<keyof ProfilKebutuhan, string>> = {
@@ -161,7 +154,7 @@ export function FormulirProfil({ nilaiAwal, tautanBatal, onSimpan }: FormulirPro
           Akses masuk dan lebar pintu selalu dinilai.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {pilihanFasilitas.map((f) => (
+          {FASILITAS_WAJIB.map((f) => (
             <PilihanKartu
               key={f.kunci}
               jenis="checkbox"
