@@ -114,6 +114,7 @@ Parameter query:
 | `lat`, `lon` | tidak | Keduanya harus ada bersamaan. Dipakai untuk menghitung jarak dan mengurutkan |
 | `urutkan` | tidak | `relevansi` (bawaan), `jarak`, atau `skor` |
 | `kategori` | tidak | Filter kategori fasilitas wajib, dipisah koma, contoh `ramp,toilet_aksesibel` |
+| `lokal` | tidak | `1` untuk hanya mencari di tabel `places`, tanpa Nominatim |
 
 Respons 200:
 
@@ -140,7 +141,8 @@ Aturan:
 
 - Hasil lokal dicari dengan kemiripan trigram pada `nama`. Jika hasil lokal kurang dari lima, lengkapi dengan Nominatim dan buang hasil yang `sumberEksternalId`-nya sudah ada di hasil lokal.
 - Maksimal 20 hasil.
-- Panggilan Nominatim di-cache 24 jam per kata kunci lewat opsi `next: { revalidate: 86400 }` pada `fetch`, dan frontend menunda pemanggilan 500 ms setelah pengguna berhenti mengetik. Keduanya wajib, karena kebijakan Nominatim membatasi 1 permintaan per detik.
+- Panggilan Nominatim di-cache 24 jam per kata kunci lewat opsi `next: { revalidate: 86400 }` pada `fetch`.
+- Kebijakan Nominatim membatasi 1 permintaan per detik dan melarang pencarian sambil mengetik. Karena itu frontend mengirim pencarian dengan `lokal=1` 500 ms setelah pengguna berhenti mengetik, dan baru mengirim tanpa `lokal` saat pengguna menekan Enter, tombol "Cari di OpenStreetMap", atau datang dari formulir cari beranda.
 - `urutkan=skor` dan filter `kategori` hanya berlaku untuk tempat yang sudah diimpor.
 
 ### GET /api/tempat/terdekat
