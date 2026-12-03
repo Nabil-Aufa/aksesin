@@ -35,7 +35,7 @@ export async function pastikanModerator(): Promise<HasilPeriksa> {
 }
 
 const KOLOM_LAPORAN =
-  "report_id, user_id, place_id, feature_type_id, status_dilaporkan, nilai_numerik, catatan, status_moderasi, dibuat_pada, users(nama), places(place_id, nama), feature_types(kode, nama), photos(photo_id, url_penyimpanan, status_deteksi, ai_detections(label_kelas, nilai_keyakinan, bbox_x, bbox_y, bbox_w, bbox_h)), verifications(user_id, jenis_verifikasi), flags(flag_id, alasan, status, dibuat_pada, users(nama))";
+  "report_id, user_id, place_id, feature_type_id, status_dilaporkan, nilai_numerik, catatan, status_moderasi, dibuat_pada, users(nama), places(place_id, nama), feature_types(kode, nama), photos(photo_id, url_penyimpanan, status_deteksi, atribusi_pembuat, atribusi_lisensi, atribusi_url, ai_detections(label_kelas, nilai_keyakinan, bbox_x, bbox_y, bbox_w, bbox_h)), verifications(user_id, jenis_verifikasi), flags(flag_id, alasan, status, dibuat_pada, users(nama))";
 
 type BarisModerasi = Parameters<typeof keLaporanBukti>[0] & {
   place_id: string;

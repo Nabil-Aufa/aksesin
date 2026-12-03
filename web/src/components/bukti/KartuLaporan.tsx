@@ -91,6 +91,7 @@ export function KartuLaporan({ laporan, namaFitur, sudahMasuk, tautanMasuk, onVe
                 src={f.url}
                 alt={`Foto ${i + 1} dari ${laporan.pelapor.nama} untuk ${namaFitur.toLowerCase()}`}
                 deteksi={f.statusDeteksi === "selesai" ? f.deteksi : undefined}
+                kredit={f.atribusi}
               />
             </li>
           ))}

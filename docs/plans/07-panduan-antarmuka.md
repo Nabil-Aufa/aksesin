@@ -4,7 +4,7 @@ Dokumen ini menetapkan standar visual dan aksesibilitas antarmuka Aksesin. Karen
 
 Standar yang dipakai: **WCAG 2.1 level AA**.
 
-Issue terkait: #8, #14, #17, #19, #20, #22, #31, #33 (Nayla), #13 untuk halaman autentikasi (Gilbert).
+Issue terkait: #8, #13, #14, #17, #19, #20, #21, #22, #23, #31, #33 (Nayla), dan #34 (Nabil) untuk daftar cek aksesibilitas.
 
 Sumber rancangan hi-fi adalah file pen.dev [`docs/desain/aksesin-ui.pen`](../desain/aksesin-ui.pen) beserta ekspor gambarnya di [`docs/desain/ekspor/`](../desain/ekspor/). Gambar [`00-daftar-halaman.png`](../desain/ekspor/00-daftar-halaman.png) memetakan setiap route ke frame desktop, frame HP, dan frame keadaannya. Jika rancangan dan dokumen ini berbeda, aturan aksesibilitas di dokumen ini yang berlaku, lalu rancangannya diperbaiki.
 
@@ -172,6 +172,79 @@ Aturan umum halaman:
 - Judul tab browser berbeda untuk setiap halaman, contoh `Perpustakaan UGM | Aksesin`.
 - Setiap halaman yang memuat data punya keadaan memuat, kosong, dan galat yang dirancang, bukan halaman putih.
 - Animasi dinonaktifkan jika pengguna mengaktifkan `prefers-reduced-motion`.
+
+## Daftar cek aksesibilitas
+
+Daftar ini dipakai untuk evaluasi heuristik pada pengujian berbasis persona (#34) dan menjadi dasar audit #33. Setiap butir bisa diperiksa tanpa alat khusus selain browser dan keyboard. Audit #33 menambahkan axe DevTools, Lighthouse, dan pembaca layar di atas daftar ini.
+
+### Persiapan
+
+- Pakai URL produksi dan browser desktop Chrome atau Edge terbaru.
+- Lebar layar HP diuji lewat DevTools (F12, lalu Ctrl+Shift+M) dengan lebar 360 px.
+- Gerak dikurangi diuji lewat DevTools: menu tiga titik, More tools, Rendering, lalu "Emulate CSS media feature prefers-reduced-motion: reduce".
+- Untuk butir keyboard, letakkan mouse di samping dan jangan menyentuhnya.
+
+### Butir pemeriksaan
+
+| ID | Periksa | Cara memeriksa | Acuan |
+|---|---|---|---|
+| **Struktur halaman** | | | |
+| S1 | Judul tab menjelaskan halaman dan berbeda di setiap halaman | Lihat judul tab browser, contoh "Bukti Ramp · Perpustakaan UGM \| Aksesin" | WCAG 2.4.2 |
+| S2 | Ada satu judul utama yang menjelaskan isi halaman | Judul terbesar di halaman sesuai dengan yang sedang dilakukan | WCAG 1.3.1, 2.4.6 |
+| S3 | Tautan "Lewati ke konten utama" muncul dan berfungsi | Muat ulang halaman, tekan Tab sekali. Tautan muncul di kiri atas, Enter memindahkan ke isi halaman | WCAG 2.4.1 |
+| **Keyboard dan fokus** | | | |
+| K1 | Semua tugas bisa diselesaikan hanya dengan keyboard | Jalankan tugas di halaman memakai Tab, Shift+Tab, Enter, Spasi, dan tombol panah untuk pilihan radio | WCAG 2.1.1 |
+| K2 | Posisi fokus selalu terlihat | Setiap kali Tab ditekan, ada cincin gelap dan kuning di elemen yang aktif | WCAG 2.4.7 |
+| K3 | Urutan fokus mengikuti urutan baca | Fokus bergerak dari atas ke bawah dan kiri ke kanan, tidak melompat acak | WCAG 2.4.3 |
+| K4 | Tidak ada jebakan fokus | Dialog (misalnya "Tandai laporan") bisa ditutup dengan Escape, dan fokus kembali ke tombol yang membukanya | WCAG 2.1.2 |
+| K5 | Fokus berpindah ke tempat yang masuk akal setelah aksi | Setelah mengirim formulir yang salah, fokus ke ringkasan galat. Setelah pindah langkah atau terkirim, fokus ke judul baru | WCAG 2.4.3, 3.3.1 |
+| **Formulir** | | | |
+| F1 | Setiap kolom punya label yang terlihat | Label tetap terbaca setelah kolom diisi. Placeholder tidak menggantikan label | WCAG 1.3.1, 3.3.2 |
+| F2 | Aturan isian dijelaskan sebelum mengisi | Batas seperti "Minimal 8 karakter" atau "Antara 30 dan 300 cm" tertulis di dekat kolom | WCAG 3.3.2 |
+| F3 | Galat dijelaskan dengan kalimat, di dekat kolomnya | Kirim formulir kosong. Muncul ringkasan galat di atas dan pesan di bawah setiap kolom yang salah, dengan saran perbaikan | WCAG 3.3.1, 3.3.3 |
+| F4 | Isian data diri bisa diisi otomatis | Browser menawarkan email dan kata sandi tersimpan di halaman masuk dan daftar | WCAG 1.3.5 |
+| **Informasi visual** | | | |
+| V1 | Status tidak hanya dibedakan dengan warna | Setiap status (tersedia, terbatas, sesuai, ditolak, dan lainnya) punya teks dan ikon. Bayangkan layar hitam putih: status masih bisa dibedakan | WCAG 1.4.1 |
+| V2 | Teks mudah dibaca | Tidak ada teks pucat atau teks di atas foto yang sulit dibaca. Jika ragu, cek dengan pemeriksa kontras, minimal 4,5:1 | WCAG 1.4.3 |
+| V3 | Foto punya pengganti teks | Foto laporan punya keterangan, kotak deteksi AI punya ringkasan teks di bawah foto, dan foto berlisensi terbuka menampilkan kredit | WCAG 1.1.1 |
+| V4 | Peta punya padanan daftar | Semua informasi di peta juga ada di tab Daftar | WCAG 1.1.1, prinsip 2 |
+| **Ukuran dan tata letak** | | | |
+| U1 | Tidak ada gulir samping di lebar HP | Di lebar 360 px, halaman tidak bisa digeser ke kanan dan tidak ada teks terpotong | WCAG 1.4.10 |
+| U2 | Isi tetap utuh saat diperbesar | Di desktop, tekan Ctrl dan + sampai 200%. Semua isi dan tombol tetap ada dan bisa dipakai | WCAG 1.4.4 |
+| U3 | Tombol dan tautan cukup besar untuk disentuh | Di lebar HP, tombol dan tautan mudah ditekan dengan jari, minimal 44 x 44 px. Tautan di dalam kalimat dikecualikan | Aturan proyek |
+| **Umpan balik dan isi** | | | |
+| I1 | Ada keadaan memuat, kosong, dan galat yang jelas | Tidak pernah ada halaman putih. Saat data belum ada, halaman menjelaskan alasannya dan langkah berikutnya | Aturan proyek |
+| I2 | Pesan hasil aksi terlihat dan dijelaskan | Setelah menyimpan, mengirim, atau memverifikasi, ada pesan seperti "Profil tersimpan" atau "Verifikasimu tersimpan" | WCAG 4.1.3 |
+| I3 | Nama tombol dan tautan jelas tanpa membaca sekitarnya | Contoh "Tambah laporan ramp" dan "Masuk untuk memverifikasi", bukan "Klik di sini" | WCAG 2.4.4 |
+| I4 | Skor dan status bisa dibuka alasannya | Skor kesesuaian punya rincian per kebutuhan, dan status fasilitas punya halaman bukti | Prinsip 4 |
+| I5 | Gerak berhenti jika diminta | Dengan pengaturan gerak dikurangi, tidak ada animasi berdenyut atau bergeser | Aturan proyek |
+
+### Halaman yang diperiksa
+
+Urutan mengikuti skenario demo MVP di [Rencana Sprint](06-rencana-sprint.md#skenario-demo-mvp):
+
+1. Beranda `/` dan hasil pencarian `/cari`, termasuk tab Peta
+2. Detail tempat `/tempat/[id]`
+3. Masuk `/masuk` dan daftar `/daftar`
+4. Profil kebutuhan `/profil-kebutuhan`
+5. Tambah laporan `/tempat/[id]/lapor`, di desktop dan di HP (formulir empat langkah)
+6. Bukti fasilitas `/tempat/[id]/bukti`, termasuk dialog "Tandai laporan"
+7. Akun saya `/saya`
+8. Antrean moderasi `/moderasi`, hanya untuk akun moderator
+
+### Mencatat hasil
+
+Setiap butir pada setiap halaman diberi hasil **Lolos**, **Gagal**, atau **Tidak berlaku**. Butir yang gagal dicatat di dokumen temuan dengan format berikut, satu baris per masalah. Baris di bawah hanya contoh cara mengisi, bukan temuan sungguhan:
+
+| Halaman | ID butir | Masalah | Langkah mengulang | Keparahan |
+|---|---|---|---|---|
+| (contoh) `/tempat/[id]/lapor` di HP | K5 | Setelah "Lanjut ke foto", fokus tetap di tombol bawah | Pilih fasilitas dan kondisi, tekan Lanjut | Serius |
+
+Tingkat keparahan:
+
+- **Kritis**: tugas tidak bisa diselesaikan, misalnya tombol kirim tidak bisa dicapai dengan keyboard.
+- **Serius**: tugas bisa diselesaikan tetapi sulit atau membingungkan, misalnya galat tidak menjelaskan cara memperbaiki.
+- **Minor**: mengganggu tetapi tidak menghambat, misalnya urutan fokus sedikit janggal.
 
 ## Kriteria penerimaan
 

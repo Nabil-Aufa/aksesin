@@ -241,6 +241,7 @@ Respons 200:
         {
           "id": "a91c...",
           "url": "https://<proyek>.supabase.co/storage/v1/object/public/foto-laporan/...",
+          "atribusi": { "pembuat": "Budi Santoso", "lisensi": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:..." },
           "statusDeteksi": "selesai",
           "deteksi": [
             { "label": "ramp", "keyakinan": 0.92, "bbox": { "x": 0.21, "y": 0.44, "w": 0.35, "h": 0.30 } }
@@ -252,7 +253,7 @@ Respons 200:
 }
 ```
 
-Diurutkan dari yang terbaru. `verifikasi.milikSaya` bernilai `null` jika belum login atau belum memverifikasi. Laporan `ditolak` tidak pernah tampil, termasuk untuk pemiliknya. `laporanSaya` bernilai `true` untuk laporan milik pengguna yang login, supaya halaman tidak menampilkan tombol verifikasi untuk laporan sendiri. `tempat` dan `fasilitas` ikut dikembalikan supaya halaman bukti tidak perlu memanggil endpoint lain; `fasilitas` berbentuk sama seperti satu item di `GET /api/tempat/{id}`, dengan `jumlahLaporan` dan `jumlahFoto` dihitung dari laporan yang tampil. Galat: `400 VALIDASI_GAGAL` jika `fitur` tidak dikenali, `404 TIDAK_DITEMUKAN` jika tempat tidak ada.
+Diurutkan dari yang terbaru. `verifikasi.milikSaya` bernilai `null` jika belum login atau belum memverifikasi. Laporan `ditolak` tidak pernah tampil, termasuk untuk pemiliknya. `laporanSaya` bernilai `true` untuk laporan milik pengguna yang login, supaya halaman tidak menampilkan tombol verifikasi untuk laporan sendiri. `tempat` dan `fasilitas` ikut dikembalikan supaya halaman bukti tidak perlu memanggil endpoint lain; `fasilitas` berbentuk sama seperti satu item di `GET /api/tempat/{id}`, dengan `jumlahLaporan` dan `jumlahFoto` dihitung dari laporan yang tampil. Galat: `400 VALIDASI_GAGAL` jika `fitur` tidak dikenali, `404 TIDAK_DITEMUKAN` jika tempat tidak ada. `foto[].atribusi` bernilai `null` untuk foto yang diambil sendiri, dan berisi pembuat, lisensi, serta URL sumber untuk foto berlisensi terbuka.
 
 ### GET /api/tempat/{id}/kesesuaian
 
@@ -443,13 +444,13 @@ Base URL diambil dari `AI_SERVICE_URL`. Hanya dipanggil oleh server aplikasi web
 
 ### GET /kesehatan
 
-Tanpa autentikasi. Dipakai Railway untuk health check.
+Tanpa autentikasi. Dipakai hosting layanan AI untuk health check.
 
 ```json
-{ "status": "ok", "mode": "vision_api", "versiModel": "vision-api:nama-model" }
+{ "status": "ok", "mode": "gabungan", "versiModel": "aksesin-gabungan-v1" }
 ```
 
-`mode` berisi nilai `MODE_DETEKSI` yang sedang aktif, yaitu `sementara`, `vision_api`, atau `yolo`. Nilai `sementara` berarti layanan berjalan tetapi belum memiliki detektor sungguhan, sehingga `deteksi` selalu kosong.
+`mode` berisi nilai `MODE_DETEKSI` yang sedang aktif, yaitu `sementara` atau `gabungan`. Nilai `sementara` berarti layanan berjalan tetapi belum memiliki detektor sungguhan, sehingga `deteksi` selalu kosong.
 
 ```json
 { "status": "ok", "mode": "sementara", "versiModel": "sementara-v0" }
@@ -467,7 +468,7 @@ Respons 200:
 
 ```json
 {
-  "versiModel": "yolo11n-aksesin-v1",
+  "versiModel": "aksesin-gabungan-v1",
   "lebarFoto": 1920,
   "tinggiFoto": 1080,
   "deteksi": [
@@ -489,7 +490,8 @@ Aturan:
 - `label` hanya salah satu dari `ramp`, `tangga`, `pintu`, `toilet_aksesibel`.
 - Hanya deteksi dengan keyakinan minimal `AMBANG_KEYAKINAN` yang dikembalikan.
 - `deteksi` berupa array kosong jika tidak ada objek, bukan galat.
-- Kedua mode detektor wajib menghasilkan bentuk respons yang sama persis. Pada mode vision API, `bbox` wajib tetap diisi. Jika penyedia tidak mengembalikan kotak pembatas, deteksi itu dibuang.
+- Setiap mode detektor wajib menghasilkan bentuk respons yang sama persis, termasuk `bbox` yang selalu terisi.
+- Mode `gabungan` menilai keempat kelas pada setiap foto, sehingga paling banyak ada satu deteksi per kelas. `keyakinan` adalah peluang hasil kalibrasi, bukan skor mentah model.
 - Format galat layanan AI sama dengan format galat aplikasi web.
 
 ## Kriteria penerimaan

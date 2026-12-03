@@ -47,6 +47,7 @@ const foto = (label: string[], status: "selesai" | "gagal" = "selesai") => ({
   id: "f",
   url: "https://contoh.invalid/f.jpg",
   statusDeteksi: status,
+  atribusi: null,
   deteksi: label.map((l) => ({ label: l, keyakinan: 0.9, bbox: { x: 0, y: 0, w: 1, h: 1 } })),
 });
 

@@ -176,7 +176,31 @@ create table photos (
 );
 ```
 
-`url_penyimpanan` berisi path di bucket, contoh `3f2a.../9c1b....jpg`, bukan URL lengkap. URL publik dibentuk di aplikasi supaya tidak rusak jika domain Supabase berubah.
+`url_penyimpanan` berisi URL publik lengkap dari bucket `foto-laporan`, contoh `https://<proyek>.supabase.co/storage/v1/object/public/foto-laporan/<user_id>/<uuid>.jpg`. Halaman bukti memakainya langsung sebagai sumber gambar, dan kebijakan hapus foto di Storage mencocokkan akhiran `/foto-laporan/<path>`.
+
+#### Atribusi foto berlisensi terbuka
+
+Migrasi `20261206000000_atribusi_foto.sql` menambah tiga kolom opsional untuk foto data demo yang diambil dari Wikimedia Commons atau Mapillary (keputusan 3 Des 2026, #41):
+
+| Kolom | Isi | Contoh |
+|---|---|---|
+| `atribusi_pembuat` | Nama pembuat seperti tertulis di halaman sumber | `Budi Santoso` |
+| `atribusi_lisensi` | Lisensi singkat | `CC BY-SA 4.0` |
+| `atribusi_url` | Halaman sumber foto, wajib `https://` | `https://commons.wikimedia.org/wiki/File:...` |
+
+Ketiganya kosong untuk foto yang diambil sendiri. Jika diisi, pembuat dan lisensi wajib ada. Halaman bukti dan moderasi menampilkannya di bawah foto, misalnya "Foto: Budi Santoso, CC BY-SA 4.0 · sumber", karena lisensi CC BY dan CC BY-SA mewajibkan kredit tampil bersama foto.
+
+Cara mengisi untuk data demo: unggah foto lewat formulir laporan seperti biasa, lalu isi atribusinya lewat SQL editor di dashboard Supabase:
+
+```sql
+update photos
+set atribusi_pembuat = 'Budi Santoso',
+    atribusi_lisensi = 'CC BY-SA 4.0',
+    atribusi_url = 'https://commons.wikimedia.org/wiki/File:Contoh.jpg'
+where nama_berkas = 'Contoh.jpg';
+```
+
+Pastikan lisensi foto mengizinkan penggunaan ulang (CC0, CC BY, atau CC BY-SA). Jangan memakai foto berlisensi NC atau ND tanpa membaca syaratnya.
 
 ### ai_detections
 
