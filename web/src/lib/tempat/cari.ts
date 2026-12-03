@@ -13,6 +13,8 @@ type ParameterCari = {
   signal?: AbortSignal;
 };
 
+export class LayananLuarGagal extends Error {}
+
 export async function cariTempat({
   kataKunci,
   kategori = [],
@@ -31,6 +33,7 @@ export async function cariTempat({
   if (urutkan !== "relevansi") parameter.set("urutkan", urutkan);
 
   const respons = await fetch(`/api/tempat/cari?${parameter}`, { signal });
+  if (respons.status === 502) throw new LayananLuarGagal();
   if (!respons.ok) throw new Error(`Pencarian gagal (${respons.status})`);
 
   const isi: { hasil: RingkasanTempat[] } = await respons.json();
