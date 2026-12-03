@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(26);
+select plan(28);
 
 -- Data awal dibuat sebagai pemilik basis data, sebelum berganti peran.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -48,6 +48,12 @@ select throws_ok(
      values ('dddddddd-0000-4000-8000-000000000004', 'aaaaaaaa-0000-4000-8000-000000000001', 3, 'tersedia') $$,
   '42501', null, 'Pengunjung gagal menambah laporan'
 );
+select is(
+  (select nama from users where user_id = 'aaaaaaaa-0000-4000-8000-000000000001'),
+  'Pengguna A',
+  'Pengunjung dapat membaca nama pelapor'
+);
+select throws_ok('select email from users', '42501', null, 'Pengunjung gagal membaca email pengguna');
 
 -- Pengguna A
 set local role authenticated;
