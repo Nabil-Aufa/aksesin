@@ -322,7 +322,7 @@ Semua tabel mengaktifkan row level security. Server aplikasi web yang memakai `S
 | `photos` | Publik jika laporannya terlihat | Pemilik laporan, dengan `status_deteksi` `menunggu` | Server | Tidak ada |
 | `ai_detections` | Publik jika fotonya terlihat | Server | Tidak ada | Tidak ada |
 | `verifications` | Publik | Pengguna login, bukan pemilik laporan, sekali per laporan | Tidak ada | Diri sendiri |
-| `flags` | Pembuatnya dan moderator | Pengguna login, dengan `status` `terbuka` | Moderator, kolom `status` saja | Tidak ada |
+| `flags` | Pembuatnya dan moderator | Pengguna login untuk laporan orang lain, dengan `status` `terbuka` | Moderator, kolom `status` saja | Tidak ada |
 | `compatibility_assessments` | Diri sendiri | Server | Server | Diri sendiri |
 
 Contoh kebijakan untuk dua tabel yang aturannya paling rawan salah:
