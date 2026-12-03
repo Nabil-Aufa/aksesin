@@ -31,6 +31,11 @@ export type HasilNominatim = {
   type?: string;
 };
 
+export type HasilLookupNominatim = HasilNominatim & {
+  category?: string;
+  extratags?: Record<string, string> | null;
+};
+
 export type TempatOsm = {
   sumberEksternalId: string;
   nama: string;
@@ -170,5 +175,20 @@ export function dariHasilNominatim(hasil: HasilNominatim): RingkasanTempat | nul
     jarakMeter: null,
     sudahDiimpor: false,
     kesesuaian: null,
+  };
+}
+
+// Mengubah hasil lookup Nominatim ke bentuk elemen Overpass, dipakai jika Overpass tidak bisa dihubungi.
+export function dariLookupNominatim(hasil: HasilLookupNominatim): ElemenOverpass | null {
+  if (!["node", "way", "relation"].includes(hasil.osm_type)) return null;
+  const tags: Record<string, string> = { ...(hasil.extratags ?? {}) };
+  if (hasil.name) tags.name = hasil.name;
+  if (hasil.category && hasil.type && !tags[hasil.category]) tags[hasil.category] = hasil.type;
+  return {
+    type: hasil.osm_type as TipeOsm,
+    id: hasil.osm_id,
+    lat: Number(hasil.lat),
+    lon: Number(hasil.lon),
+    tags,
   };
 }

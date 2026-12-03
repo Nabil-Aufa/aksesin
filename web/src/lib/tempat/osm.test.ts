@@ -6,6 +6,7 @@ import {
   CONFIDENCE_OSM,
   dariElemenOverpass,
   dariHasilNominatim,
+  dariLookupNominatim,
   petakanTagOsm,
   uraiSumberEksternalId,
   type ElemenOverpass,
@@ -114,5 +115,29 @@ describe("dariHasilNominatim", () => {
       kesesuaian: null,
     });
     expect(kedua).toMatchObject({ nama: "Perpustakaan Kota", kategori: null, alamat: "Kotabaru, Yogyakarta, Indonesia" });
+  });
+});
+
+describe("dariLookupNominatim", () => {
+  test("extratags dan kategori dipakai sebagai tag", () => {
+    const elemen = dariLookupNominatim({
+      osm_type: "way",
+      osm_id: 121883365,
+      lat: "-7.7658945",
+      lon: "110.3724387",
+      category: "amenity",
+      type: "library",
+      name: "Perpustakaan Fakultas Teknik UGM",
+      display_name: "Perpustakaan Fakultas Teknik UGM, Jalan Teknika, Sleman",
+      extratags: { building: "university", wheelchair: "yes" },
+    })!;
+    const tempat = dariElemenOverpass(elemen)!;
+    expect(tempat).toMatchObject({
+      sumberEksternalId: "osm:way/121883365",
+      nama: "Perpustakaan Fakultas Teknik UGM",
+      kategori: "library",
+      latitude: -7.7658945,
+    });
+    expect(tempat.fitur.find((f) => f.kode === "akses_masuk")!.status).toBe("tersedia");
   });
 });
