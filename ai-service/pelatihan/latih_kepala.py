@@ -99,9 +99,17 @@ def latih_kelas(
     global_ = regresi(
         np.stack([normalisasi(fitur[i].fitur_global) for i in indeks]), target, C_GLOBAL
     )
+    # Foto positif tanpa kotak tidak dipakai kepala bagian, karena semua bagiannya akan dianggap negatif.
+    indeks_bagian = np.array(
+        [
+            i
+            for i in indeks
+            if foto[i]["label"][label] == 0 or any(k[0] == label for k in foto[i]["kotak"])
+        ]
+    )
     bagian = None
-    if any(k[0] == label for i in indeks for k in foto[i]["kotak"]):
-        bagian = regresi(*contoh_bagian(label, indeks, foto, fitur, acak), C_BAGIAN)
+    if any(k[0] == label for i in indeks_bagian for k in foto[i]["kotak"]):
+        bagian = regresi(*contoh_bagian(label, indeks_bagian, foto, fitur, acak), C_BAGIAN)
     return global_, bagian
 
 
@@ -129,15 +137,35 @@ def ringkas(target: np.ndarray, peluang: np.ndarray) -> dict:
     return ringkasan
 
 
+def nilai_set_uji(kepala: Kepala, anotasi: Path, folder: Path) -> dict:
+    foto = [json.loads(b) for b in anotasi.open(encoding="utf-8")]
+    fitur = muat_fitur(foto, folder / "foto", folder / "fitur")
+    hasil = {}
+    for label in KELAS:
+        indeks = [i for i, f in enumerate(foto) if f["label"][label] is not None]
+        if not indeks:
+            continue
+        target = np.array([foto[i]["label"][label] for i in indeks])
+        peluang = np.array(
+            [next(d.keyakinan for d in kepala.nilai(fitur[i]) if d.label == label) for i in indeks]
+        )
+        hasil[label] = ringkas(target, peluang)
+    return hasil
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Melatih kepala klasifikasi detektor gabungan")
     parser.add_argument("dataset", type=Path, help="Folder hasil dataset/unduh.py")
-    parser.add_argument("--versi", default="aksesin-gabungan-v1")
+    parser.add_argument("--versi", default="aksesin-gabungan-v2")
     parser.add_argument("--anotasi", type=Path, default=AKAR / "dataset" / "anotasi.jsonl")
     parser.add_argument(
         "--keluaran", type=Path, default=AKAR / "app" / "detektor" / "bobot_kepala.json"
     )
     parser.add_argument("--metrik", type=Path, default=AKAR / "pelatihan" / "metrik.json")
+    parser.add_argument("--uji", type=Path, default=AKAR / "dataset" / "uji.jsonl")
+    parser.add_argument(
+        "--folder-uji", type=Path, help="Folder hasil dataset/unduh.py untuk set uji"
+    )
     argumen = parser.parse_args()
 
     acak = np.random.default_rng(15)
@@ -172,7 +200,11 @@ def main() -> None:
         per_kelas[label] = KepalaKelas(label, global_, bagian, penggabung)
         print(f"{label}: {json.dumps(metrik['kelas'][label])}", flush=True)
 
-    Kepala(argumen.versi, per_kelas).simpan(argumen.keluaran)
+    kepala = Kepala(argumen.versi, per_kelas)
+    kepala.simpan(argumen.keluaran)
+    if argumen.folder_uji:
+        metrik["uji"] = nilai_set_uji(kepala, argumen.uji, argumen.folder_uji)
+        print(f"set uji: {json.dumps(metrik['uji'])}", flush=True)
     argumen.metrik.write_text(json.dumps(metrik, indent=2), encoding="utf-8")
     print(f"bobot tersimpan di {argumen.keluaran}")
 
