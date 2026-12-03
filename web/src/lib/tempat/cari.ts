@@ -39,6 +39,7 @@ export async function cariTempat({
 
 export function formatJarak(meter: number | null) {
   if (meter === null) return null;
-  if (meter < 1000) return `${Math.round(meter / 10) * 10} m`;
-  return `${(meter / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} km`;
+  // Spasi tak terputus supaya angka dan satuan tidak terpisah baris.
+  if (meter < 1000) return `${Math.round(meter / 10) * 10} m`;
+  return `${(meter / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} km`;
 }

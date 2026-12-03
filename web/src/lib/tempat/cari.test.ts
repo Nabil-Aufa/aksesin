@@ -9,12 +9,12 @@ afterEach(() => {
 
 describe("formatJarak", () => {
   test("di bawah 1 km ditulis dalam meter, dibulatkan ke puluhan", () => {
-    expect(formatJarak(648)).toBe("650 m");
+    expect(formatJarak(648)).toBe("650 m");
   });
 
   test("mulai 1 km ditulis dalam km dengan koma desimal", () => {
-    expect(formatJarak(1200)).toBe("1,2 km");
-    expect(formatJarak(3000)).toBe("3 km");
+    expect(formatJarak(1200)).toBe("1,2 km");
+    expect(formatJarak(3000)).toBe("3 km");
   });
 
   test("jarak kosong tidak ditampilkan", () => {
@@ -83,6 +83,6 @@ describe("cariTempat", () => {
 describe("ringkasanPenanda", () => {
   test("menggabungkan kategori kesesuaian, skor, dan jarak", () => {
     const [tempat] = cariDataContoh("perpustakaan ugm");
-    expect(ringkasanPenanda(tempat)).toBe("Sesuai · 92 · 650 m");
+    expect(ringkasanPenanda(tempat)).toBe("Sesuai · 92 · 650 m");
   });
 });
