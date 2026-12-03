@@ -66,7 +66,7 @@ Package `aksesin-ai` di GHCR sudah publik, sehingga container app dapat menarikn
 {
   "status": "ok",
   "mode": "gabungan",
-  "versiModel": "aksesin-gabungan-v1"
+  "versiModel": "aksesin-gabungan-v2"
 }
 ```
 
