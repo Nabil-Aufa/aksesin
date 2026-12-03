@@ -1,7 +1,7 @@
 import io
 
 import httpx
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.galat import GalatAplikasi
 
@@ -23,12 +23,16 @@ async def unduh_foto(url: str) -> tuple[bytes, int, int]:
     if len(isi) > BATAS_UKURAN_BYTE:
         raise GalatAplikasi(413, "FOTO_TERLALU_BESAR", "Ukuran foto melebihi 5 MB")
 
+    lebar, tinggi = ukuran_tampilan(isi)
+    return isi, lebar, tinggi
+
+
+# Ukuran setelah orientasi EXIF diterapkan, sama dengan gambar yang dipakai detektor untuk bbox.
+def ukuran_tampilan(isi: bytes) -> tuple[int, int]:
     try:
         with Image.open(io.BytesIO(isi)) as gambar:
-            lebar, tinggi = gambar.size
+            return ImageOps.exif_transpose(gambar).size
     except OSError as galat:
         raise GalatAplikasi(
             400, "FOTO_TIDAK_DAPAT_DIUNDUH", "Berkas yang diunduh bukan gambar yang dikenali"
         ) from galat
-
-    return isi, lebar, tinggi
