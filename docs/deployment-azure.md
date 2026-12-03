@@ -1,6 +1,6 @@
 # Deployment layanan AI Aksesin di Azure
 
-Layanan AI Aksesin berjalan di Azure Container Apps, region East Asia, memakai subscription Azure for Students.
+Sejak 3 Desember 2026, produksi berjalan di VM Azure sesuai [`deploy/README.md`](../deploy/README.md). Dokumen ini menjelaskan deployment cadangan layanan AI di Azure Container Apps, region East Asia, memakai subscription Azure for Students.
 
 ## Arsitektur
 

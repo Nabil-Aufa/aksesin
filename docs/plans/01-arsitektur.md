@@ -8,9 +8,9 @@ Aksesin terdiri atas tiga bagian yang di-deploy terpisah:
 
 | Bagian | Teknologi | Tanggung jawab | Hosting |
 |---|---|---|---|
-| Aplikasi web | Next.js, TypeScript, Tailwind CSS | Antarmuka pengguna, API internal, perhitungan skor kesesuaian | Vercel |
+| Aplikasi web | Next.js, TypeScript, Tailwind CSS | Antarmuka pengguna, API internal, perhitungan skor kesesuaian | VM Azure dengan Docker Compose |
 | Supabase | PostgreSQL dengan PostGIS, Auth, Storage | Penyimpanan data, autentikasi, hak akses baris, foto, perhitungan confidence | Supabase Cloud, region Singapura |
-| Layanan deteksi AI | FastAPI, PyTorch, Transformers | Mendeteksi elemen aksesibilitas pada foto | Azure Container Apps |
+| Layanan deteksi AI | FastAPI, PyTorch, Transformers | Mendeteksi elemen aksesibilitas pada foto | VM Azure dengan Docker Compose, satu VM dengan aplikasi web |
 
 Layanan pihak ketiga yang dipakai:
 
@@ -25,10 +25,10 @@ Layanan pihak ketiga yang dipakai:
 
 ```mermaid
 flowchart LR
-    B[Browser pengguna] -->|HTTPS| W[Aplikasi web Next.js<br/>Vercel]
+    B[Browser pengguna] -->|HTTPS| W[Aplikasi web Next.js<br/>VM Azure]
     B -->|unggah foto langsung| ST[(Supabase Storage)]
     W -->|supabase-js| DB[(PostgreSQL + PostGIS)]
-    W -->|X-Api-Key| AI[Layanan deteksi AI<br/>FastAPI di Azure Container Apps]
+    W -->|X-Api-Key| AI[Layanan deteksi AI<br/>FastAPI di VM Azure]
     W -->|pencarian| NOM[Nominatim]
     W -->|impor tag| OVP[Overpass API]
     AI -->|unduh foto| ST
@@ -133,7 +133,7 @@ Aturan struktur:
 
 ## Variabel lingkungan
 
-Nilai asli tidak pernah di-commit. Setiap folder menyediakan `.env.example` berisi nama variabel tanpa nilai rahasia. Nilai asli dibagikan antaranggota lewat jalur pribadi dan diisi di dashboard Vercel serta hosting layanan AI.
+Nilai asli tidak pernah di-commit. Setiap folder menyediakan `.env.example` berisi nama variabel tanpa nilai rahasia. Nilai asli dibagikan antaranggota lewat jalur pribadi dan diisi di berkas `.env` pada VM. Lihat [`deploy/README.md`](../../deploy/README.md).
 
 ### Aplikasi web (`web/.env.local`)
 
@@ -159,7 +159,8 @@ Nilai asli tidak pernah di-commit. Setiap folder menyediakan `.env.example` beri
 | Lingkungan | Pemicu | Aplikasi web | Layanan AI | Basis data |
 |---|---|---|---|---|
 | Lokal | Anggota menjalankan sendiri | `npm run dev` | `uvicorn app.main:app --reload` | Proyek Supabase bersama |
-| Pratinjau | Setiap pull request | URL pratinjau Vercel otomatis | Layanan produksi | Proyek Supabase bersama |
-| Produksi | Merge ke `main` | Vercel produksi | Azure Container Apps | Proyek Supabase bersama |
+| Pratinjau | Setiap pull request | URL pratinjau Vercel otomatis | Layanan AI produksi | Proyek Supabase bersama |
+| Produksi | Image baru dipasang di VM | VM Azure, kontainer `web` | VM Azure, kontainer `ai` | Proyek Supabase bersama |
+| Cadangan | Merge ke `main` | Vercel produksi | Azure Container Apps | Proyek Supabase bersama |
 
 Satu proyek Supabase dipakai bersama untuk semua lingkungan supaya kuota gratis cukup. Konsekuensinya, data uji coba harus diberi penanda yang jelas, misalnya nama tempat diawali `[UJI]`, dan dibersihkan sebelum demo.
