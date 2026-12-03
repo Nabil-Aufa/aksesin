@@ -332,6 +332,25 @@ Alur ketika pengguna mengirim laporan berfoto:
 3. Pemicu di basis data menghitung ulang status fasilitas dan Accessibility Confidence dari laporan, verifikasi, dan kecocokan hasil AI.
 4. Skor kesesuaian setiap pengguna dihitung dari status fasilitas terbaru dan profil kebutuhannya.
 
+### Tampilan Aplikasi
+
+Beranda dengan pencarian tempat dan contoh pencocokan kebutuhan:
+
+![Beranda Aksesin](assets/tangkapan-beranda.png)
+
+Detail tempat berisi status ketujuh fasilitas beserta tingkat kepercayaannya:
+
+![Detail tempat Balairung UGM](assets/tangkapan-tempat.png)
+
+Bukti fasilitas berisi laporan pengguna, foto, dan hasil deteksi AI:
+
+![Bukti akses masuk Perpustakaan UGM](assets/tangkapan-bukti.png)
+
+### Hasil Pengujian
+
+- Deteksi AI produksi (`aksesin-gabungan-v2`) membutuhkan waktu median 2,13 detik dan p95 2,47 detik per foto di VM. Akurasinya dibandingkan dengan model siap pakai di [Perbandingan Model](https://github.com/Nabil-Aufa/aksesin/blob/main/docs/plans/09-perbandingan-model.md).
+- Pengujian berbasis tiga persona pengguna kursi roda dicatat di [Pengujian Berbasis Persona](https://github.com/Nabil-Aufa/aksesin/blob/main/docs/plans/10-pengujian-persona.md).
+
 ## Video Demo
 
 Video demo akan ditautkan di sini setelah presentasi akhir.

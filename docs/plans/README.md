@@ -17,6 +17,7 @@ Folder ini sengaja dikecualikan dari GitHub Page, sehingga hanya terbaca lewat r
 | 7 | [Panduan Antarmuka](07-panduan-antarmuka.md) | Warna, tipografi, komponen, standar aksesibilitas antarmuka |
 | 8 | [Pipeline AI](08-pipeline-ai.md) | Dataset, anotasi, pelatihan, evaluasi, layanan deteksi |
 | 9 | [Perbandingan Model](09-perbandingan-model.md) | Akurasi, waktu, dan memori model siap pakai dibandingkan dengan model hasil transfer learning |
+| 10 | [Pengujian Berbasis Persona](10-pengujian-persona.md) | Hasil pengujian tiga persona pengguna kursi roda, evaluasi heuristik, dan usulan perubahan algoritma penilaian |
 | - | [Proposal Aksesin](Aksesin_proposal_edited.md) | Latar belakang, fitur, analisis kompetitor |
 
 ## Urutan baca per peran
