@@ -136,18 +136,29 @@ describe("pemrosesan foto", () => {
 });
 
 describe("kalimatKecocokan", () => {
-  const pintu = { label: "pintu", keyakinan: 0.94, bbox: { x: 0, y: 0, w: 1, h: 1 } };
+  const deteksi = (label: string, keyakinan: number) => ({ label, keyakinan, bbox: { x: 0, y: 0, w: 1, h: 1 } });
 
-  test("menyebut kecocokan dengan fasilitas yang dilaporkan", () => {
-    expect(kalimatKecocokan("lebar_pintu", [pintu])).toBe("Cocok dengan laporanmu.");
-    expect(kalimatKecocokan("ramp", [pintu])).toContain("Belum cocok dengan fasilitas yang kamu laporkan");
+  test("ambang sama dengan fungsi kecocokan_deteksi di basis data", () => {
+    expect(kalimatKecocokan("ramp", "tersedia", [deteksi("ramp", 0.6)])).toBe("Cocok dengan laporanmu.");
+    expect(kalimatKecocokan("ramp", "tersedia", [deteksi("ramp", 0.5)])).toContain("tetap tersimpan dan diverifikasi");
+    expect(kalimatKecocokan("lebar_pintu", "tersedia", [deteksi("pintu", 0.94)])).toBe("Cocok dengan laporanmu.");
+    expect(kalimatKecocokan("jalur_bebas_tangga", "tidak_tersedia", [deteksi("tangga", 0.87)])).toBe("Cocok dengan laporanmu.");
   });
 
-  test("tanpa deteksi atau fasilitas yang tidak dikenali AI tetap menyebut laporan tersimpan", () => {
-    expect(kalimatKecocokan("ramp", [])).toContain("Laporanmu tetap tersimpan");
-    expect(kalimatKecocokan("lift", [pintu])).toBe("Laporanmu tetap tersimpan dan diverifikasi pengguna lain.");
+  test("ramp tidak terlihat tidak pernah dianggap bertentangan", () => {
+    expect(kalimatKecocokan("ramp", "tersedia", [])).toContain("tetap tersimpan dan diverifikasi");
+    expect(kalimatKecocokan("ramp", "tidak_tersedia", [deteksi("ramp", 0.8)])).toContain("Belum cocok");
+  });
+
+  test("deteksi yang bertentangan menyebut peninjauan moderator", () => {
+    expect(kalimatKecocokan("jalur_bebas_tangga", "tersedia", [deteksi("tangga", 0.8)])).toContain("ditinjau moderator");
+    expect(kalimatKecocokan("toilet_aksesibel", "tersedia", [])).toContain("ditinjau moderator");
+    expect(kalimatKecocokan("lift", "tersedia", [deteksi("pintu", 0.9)])).toBe(
+      "Laporanmu tetap tersimpan dan diverifikasi pengguna lain.",
+    );
   });
 });
+
 
 describe("POST /api/laporan", () => {
   beforeEach(() => {

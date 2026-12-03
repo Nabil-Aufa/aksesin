@@ -92,6 +92,7 @@ export function HasilLaporan({
                   hasil={f}
                   pratinjau={data.foto[i]?.pratinjau}
                   kodeFitur={isian.kodeFitur}
+                  status={isian.status}
                   mendeteksi={mendeteksi}
                   onUlangi={ulangi}
                 />
@@ -119,11 +120,12 @@ type KartuFotoProps = {
   hasil: HasilFoto;
   pratinjau: string | undefined;
   kodeFitur: DataTerkirim["isian"]["kodeFitur"];
+  status: DataTerkirim["isian"]["status"];
   mendeteksi: boolean;
   onUlangi: () => void;
 };
 
-function KartuFoto({ urutan, hasil, pratinjau, kodeFitur, mendeteksi, onUlangi }: KartuFotoProps) {
+function KartuFoto({ urutan, hasil, pratinjau, kodeFitur, status, mendeteksi, onUlangi }: KartuFotoProps) {
   const selesai = hasil.statusDeteksi === "selesai";
   return (
     <article className="flex h-full flex-col gap-4 rounded-kartu border border-garis-dekoratif bg-latar p-5">
@@ -147,7 +149,7 @@ function KartuFoto({ urutan, hasil, pratinjau, kodeFitur, mendeteksi, onUlangi }
         <GambarTempat src={pratinjau} alt={`Foto ${urutan} yang kamu unggah`} deteksi={selesai ? hasil.deteksi : undefined} />
       )}
       {selesai ? (
-        <p className="text-isi text-tinta">{kalimatKecocokan(kodeFitur, hasil.deteksi)}</p>
+        <p className="text-isi text-tinta">{kalimatKecocokan(kodeFitur, status, hasil.deteksi)}</p>
       ) : (
         <>
           <KotakInfo jenis="peringatan">
