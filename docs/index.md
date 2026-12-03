@@ -16,6 +16,16 @@ Universitas Gadjah Mada
 | Anggota 1 | Nayla Thalita | 24/535820/TK/59467 |
 | Anggota 2 | Gilbert S. H. Nainggolan | 24/543841/TK/60447 |
 
+## Coba Aksesin
+
+| | Alamat |
+|---|---|
+| Aplikasi (VM Azure, IaaS) | [https://20.255.77.125.sslip.io](https://20.255.77.125.sslip.io) |
+| Cadangan (Vercel) | [https://aksesin-gamma.vercel.app](https://aksesin-gamma.vercel.app) |
+| Kode sumber | [github.com/Nabil-Aufa/aksesin](https://github.com/Nabil-Aufa/aksesin) |
+
+Pencarian dan detail tempat dapat dibuka tanpa akun. Untuk melihat skor kesesuaian, mengirim laporan, dan memverifikasi laporan, buat akun lewat tombol **Masuk** lalu isi profil kebutuhan. Penjelasan teknis ada di bagian [Implementasi](#implementasi).
+
 ## Nama Produk
 
 **Aksesin**
@@ -287,3 +297,41 @@ Kelompok pengguna kelima sengaja tidak dimasukkan ke dalam MVP agar cakupan teta
 | Perbaikan bug dan audit aksesibilitas antarmuka |  |  |  |  |  |  |  |  |  |  | X | X |
 | Deployment final dan penyusunan dokumentasi |  |  |  |  |  |  |  |  |  |  | X | X |
 | Persiapan dan presentasi akhir |  |  |  |  |  |  |  |  |  |  |  | X |
+
+## Implementasi
+
+### Teknologi dan Alasan Pemilihan
+
+| Bagian | Teknologi | Alasan pemilihan |
+|---|---|---|
+| Aplikasi web | Next.js 16 (App Router), React 19, TypeScript | Halaman dan API internal berada dalam satu proyek, sehingga tim kecil tidak perlu memelihara backend terpisah untuk fitur selain AI |
+| Tampilan | Tailwind CSS 4 dengan token warna sendiri | Warna, ukuran teks, dan target sentuh diatur terpusat supaya kontras dan ukuran memenuhi standar aksesibilitas di semua halaman |
+| Peta | Leaflet dengan peta dasar OpenStreetMap | Sumber terbuka tanpa biaya API, dan data tempat diambil dari OpenStreetMap yang sudah memuat banyak lokasi di Indonesia |
+| Basis data, login, dan foto | Supabase (PostgreSQL dengan PostGIS, Auth, Storage) | Autentikasi dan penyimpanan foto tidak perlu dibangun dari nol. PostGIS dipakai untuk mencari tempat terdekat, dan Row Level Security memastikan setiap pengguna hanya bisa mengubah datanya sendiri |
+| Layanan deteksi AI | FastAPI dan PyTorch, dengan DINOv2 dan OWL-ViT sebagai pengekstrak fitur serta kepala klasifikasi yang dilatih sendiri (*transfer learning*) | Tidak memerlukan GPU maupun layanan berbayar, akurasinya diukur pada dataset Aksesin, dan kepala klasifikasi dapat dilatih ulang di laptop |
+| Hosting | VM Azure (Ubuntu 24.04) dengan Docker Compose dan Caddy | Memenuhi syarat hosting IaaS, web dan AI berjalan dalam satu mesin yang dikelola sendiri, dan Caddy memasang sertifikat HTTPS secara otomatis |
+| Pengujian dan CI | Vitest, pgTAP, pytest, GitHub Actions | Setiap pull request menjalankan lint, uji unit, uji basis data, dan build sebelum boleh digabungkan |
+
+### Arsitektur dan Hosting
+
+Aksesin di-host pada satu virtual machine di Microsoft Azure (layanan IaaS). Web dan layanan AI berjalan sebagai container Docker di dalam VM tersebut, sedangkan data disimpan di Supabase.
+
+| Komponen | Lokasi | Fungsi |
+|---|---|---|
+| Caddy | VM Azure | Menerima permintaan HTTPS dari pengguna dan meneruskannya ke aplikasi web |
+| Aplikasi web Next.js | VM Azure | Menampilkan halaman, menghitung skor kesesuaian, dan menyediakan API |
+| Layanan deteksi AI | VM Azure | Mendeteksi ramp, tangga, pintu, dan toilet aksesibel pada foto laporan. Hanya dapat diakses aplikasi web lewat jaringan internal VM |
+| Supabase | Layanan terkelola | Menyimpan data tempat, laporan, verifikasi, akun, dan foto |
+
+Spesifikasi VM: Ubuntu Server 24.04 LTS, ukuran Standard_B2as_v2 (2 vCPU, 8 GiB RAM), region East Asia. Cara memasang ulang dijelaskan di [`deploy/README.md`](https://github.com/Nabil-Aufa/aksesin/blob/main/deploy/README.md).
+
+Alur ketika pengguna mengirim laporan berfoto:
+
+1. Foto diunggah ke Supabase Storage, lalu laporan disimpan lewat API aplikasi web.
+2. Aplikasi web mengirim alamat foto ke layanan deteksi AI dan menyimpan hasil deteksinya.
+3. Pemicu di basis data menghitung ulang status fasilitas dan Accessibility Confidence dari laporan, verifikasi, dan kecocokan hasil AI.
+4. Skor kesesuaian setiap pengguna dihitung dari status fasilitas terbaru dan profil kebutuhannya.
+
+## Video Demo
+
+Video demo akan ditautkan di sini setelah presentasi akhir.
