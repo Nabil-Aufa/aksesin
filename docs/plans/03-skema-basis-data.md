@@ -2,7 +2,7 @@
 
 Dokumen ini adalah acuan implementasi skema di Supabase. Skema diturunkan dari [ERD Lab 2.4](../assets/erd.png) dengan beberapa penyesuaian yang dijelaskan di bagian perbedaan.
 
-Issue terkait: #11 (Nayla, direview Gilbert), #15 (Gilbert), #30 (Gilbert).
+Issue terkait: #11 (Nayla, direview Gilbert), #15 (Nayla, dialihkan dari Gilbert), #30 (Gilbert).
 
 ## Perbedaan dari ERD
 
@@ -313,16 +313,16 @@ Semua tabel mengaktifkan row level security. Server aplikasi web yang memakai `S
 
 | Tabel | Baca | Tambah | Ubah | Hapus |
 |---|---|---|---|---|
-| `users` | Semua pengguna login | Trigger saja | Diri sendiri, kecuali kolom `peran` | Tidak ada |
+| `users` | Semua pengguna login tanpa kolom `email`. Pengunjung hanya kolom `nama`, untuk nama pelapor di halaman bukti | Trigger saja | Diri sendiri, kolom `nama` saja | Tidak ada |
 | `accessibility_profiles` | Diri sendiri | Diri sendiri | Diri sendiri | Diri sendiri |
 | `places` | Publik | Server | Moderator | Tidak ada |
 | `feature_types` | Publik | Tidak ada | Tidak ada | Tidak ada |
 | `place_features` | Publik | Server dan trigger | Trigger dan moderator | Tidak ada |
-| `reports` | Publik, kecuali `ditolak`. Moderator melihat semua | Pengguna login untuk dirinya | Moderator, kolom `status_moderasi` saja | Tidak ada |
-| `photos` | Publik jika laporannya terlihat | Pemilik laporan | Server | Tidak ada |
+| `reports` | Publik, kecuali `ditolak`. Moderator dan pemiliknya melihat semua | Pengguna login untuk dirinya, dengan `status_moderasi` `aktif` | Moderator, kolom `status_moderasi` saja | Tidak ada |
+| `photos` | Publik jika laporannya terlihat | Pemilik laporan, dengan `status_deteksi` `menunggu` | Server | Tidak ada |
 | `ai_detections` | Publik jika fotonya terlihat | Server | Tidak ada | Tidak ada |
 | `verifications` | Publik | Pengguna login, bukan pemilik laporan, sekali per laporan | Tidak ada | Diri sendiri |
-| `flags` | Pembuatnya dan moderator | Pengguna login | Moderator | Tidak ada |
+| `flags` | Pembuatnya dan moderator | Pengguna login, dengan `status` `terbuka` | Moderator, kolom `status` saja | Tidak ada |
 | `compatibility_assessments` | Diri sendiri | Server | Server | Diri sendiri |
 
 Contoh kebijakan untuk dua tabel yang aturannya paling rawan salah:
@@ -358,7 +358,7 @@ create policy laporan_moderasi on reports
 for update to authenticated using (adalah_moderator()) with check (adalah_moderator());
 ```
 
-Pembatasan "hanya kolom `status_moderasi`" untuk moderator dan "kecuali kolom `peran`" untuk pengguna tidak bisa diatur lewat kebijakan baris. Keduanya diatur dengan `revoke update` pada tabel lalu `grant update (kolom)` untuk kolom yang diizinkan.
+Pembatasan per kolom tidak bisa diatur lewat kebijakan baris. Pembatasan itu diatur dengan `revoke` pada tabel lalu `grant` untuk kolom yang diizinkan: `update (nama)` dan `select` tanpa `email` pada `users`, `update (status_moderasi)` pada `reports`, serta `update (status)` pada `flags`. Seluruh kebijakan ada di `supabase/migrations/20261202000000_kebijakan_akses.sql` dan diuji di `supabase/tests/kebijakan_akses.test.sql`.
 
 ## Penyimpanan foto
 
@@ -380,6 +380,8 @@ with check (
   and (storage.foldername(name))[1] = auth.uid()::text
 );
 ```
+
+Selain unggah, pengguna login boleh membaca metadata file di foldernya sendiri, dipakai server untuk memastikan file benar-benar ada sebelum laporan disimpan. Pengguna juga boleh menghapus file di foldernya sendiri selama file itu belum tercatat di `photos`, sehingga foto yang dibatalkan sebelum laporan dikirim bisa dibersihkan, tetapi foto bukti tidak bisa dihilangkan.
 
 ## Kriteria penerimaan
 

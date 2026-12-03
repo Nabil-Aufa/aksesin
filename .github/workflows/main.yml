@@ -87,10 +87,10 @@ jobs:
         working-directory: web
         run: npm ci
 
-      - name: Jalankan lint
+      - name: Periksa warna mentah di luar token
         if: steps.cek.outputs.ada == 'true'
         working-directory: web
-        run: npm run lint --if-present
+        run: npm run cek:warna
 
       - name: Jalankan lint
         if: steps.cek.outputs.ada == 'true'
@@ -106,6 +106,24 @@ jobs:
         if: steps.cek.outputs.ada == 'true'
         working-directory: web
         run: npm run build
+
+  check-database:
+    name: Migrasi dan uji basis data Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode dari repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+
+      - name: Jalankan basis data lokal beserta seluruh migrasi
+        run: supabase db start
+
+      - name: Jalankan pengujian basis data
+        run: supabase test db
 
   check-ai-service:
     name: Lint dan uji layanan deteksi AI

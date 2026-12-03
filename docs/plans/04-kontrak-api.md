@@ -224,6 +224,8 @@ Respons 200:
 
 ```json
 {
+  "tempat": { "id": "7b1e...", "nama": "Perpustakaan UGM" },
+  "fasilitas": { "kode": "ramp", "nama": "Ramp", "status": "terbatas", "kepercayaan": { "nilai": 0.58, "tingkat": "sedang" }, "jumlahLaporan": 3, "jumlahFoto": 7 },
   "laporan": [
     {
       "id": "0d6f...",
@@ -233,6 +235,7 @@ Respons 200:
       "catatan": "Ramp di pintu samping",
       "statusModerasi": "aktif",
       "dibuatPada": "2026-09-20T10:15:00+07:00",
+      "laporanSaya": false,
       "verifikasi": { "setuju": 3, "sanggah": 0, "milikSaya": "setuju" },
       "foto": [
         {
@@ -249,7 +252,7 @@ Respons 200:
 }
 ```
 
-Diurutkan dari yang terbaru. `verifikasi.milikSaya` bernilai `null` jika belum login atau belum memverifikasi.
+Diurutkan dari yang terbaru. `verifikasi.milikSaya` bernilai `null` jika belum login atau belum memverifikasi. Laporan `ditolak` tidak pernah tampil, termasuk untuk pemiliknya. `laporanSaya` bernilai `true` untuk laporan milik pengguna yang login, supaya halaman tidak menampilkan tombol verifikasi untuk laporan sendiri. `tempat` dan `fasilitas` ikut dikembalikan supaya halaman bukti tidak perlu memanggil endpoint lain; `fasilitas` berbentuk sama seperti satu item di `GET /api/tempat/{id}`, dengan `jumlahLaporan` dan `jumlahFoto` dihitung dari laporan yang tampil. Galat: `400 VALIDASI_GAGAL` jika `fitur` tidak dikenali, `404 TIDAK_DITEMUKAN` jika tempat tidak ada.
 
 ### GET /api/tempat/{id}/kesesuaian
 
@@ -292,6 +295,7 @@ Aturan validasi: `tinggiUndakanMaksCm` 0 sampai 30, `lebarPintuMinCm` 50 sampai 
       "fitur": { "kode": "ramp", "nama": "Ramp atau jalur landai" },
       "status": "tersedia",
       "statusModerasi": "aktif",
+      "nilaiNumerik": null,
       "ringkasanVerifikasi": "terverifikasi",
       "dibuatPada": "2026-09-20T10:15:00+07:00"
     }
@@ -300,6 +304,8 @@ Aturan validasi: `tinggiUndakanMaksCm` 0 sampai 30, `lebarPintuMinCm` 50 sampai 
   "totalHalaman": 2
 }
 ```
+
+`nilaiNumerik` diisi untuk akses masuk dan lebar pintu, selain itu `null`. `statistik.verifikasi` adalah jumlah verifikasi yang diberikan pengguna untuk laporan orang lain. Pemilik tetap bisa membaca laporannya yang `ditolak`.
 
 `ringkasanVerifikasi`: `terverifikasi` jika setuju minimal 2 dan lebih banyak dari sanggah, `disanggah` jika sanggah lebih banyak dari setuju, selain itu `menunggu_verifikasi`.
 
@@ -369,6 +375,8 @@ Body POST:
 |---|---|
 | 201 | Verifikasi tersimpan |
 | 403 `TIDAK_DIIZINKAN` | Memverifikasi laporan milik sendiri |
+| 401 `TIDAK_TERAUTENTIKASI` | Tanpa sesi |
+| 404 `TIDAK_DITEMUKAN` | Laporan tidak ada atau ditolak. Untuk DELETE: pengguna belum memverifikasi laporan ini |
 | 409 `KONFLIK` | Sudah pernah memverifikasi laporan ini |
 
 Respons 201 dan DELETE 200:
