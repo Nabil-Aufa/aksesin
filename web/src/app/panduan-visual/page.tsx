@@ -165,6 +165,11 @@ export default function PanduanVisualPage() {
               { label: "ramp", keyakinan: 0.92, bbox: { x: 0.21, y: 0.44, w: 0.35, h: 0.3 } },
             ]}
           />
+          <GambarTempat
+            src={fotoContoh}
+            alt="Contoh foto berlisensi terbuka dengan kredit"
+            kredit={{ pembuat: "Nama Pembuat", lisensi: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/" }}
+          />
           <GambarTempat src="/tidak-ada.jpg" alt="Contoh foto yang gagal dimuat" />
         </Bagian>
         <Bagian judul="Formulir profil kebutuhan">

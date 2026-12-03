@@ -4,11 +4,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import type { Deteksi } from "@/types/status";
+import type { AtribusiFoto } from "@/lib/bukti/tipe";
 
 type GambarTempatProps = {
   src: string;
   alt: string;
   deteksi?: Deteksi[];
+  kredit?: AtribusiFoto | null;
 };
 
 type KeadaanGambar = "memuat" | "dimuat" | "gagal";
@@ -29,7 +31,7 @@ export function ringkasanDeteksi(deteksi: Deteksi[]) {
   return `AI mendeteksi ${deteksi.length} fasilitas: ${daftar}.`;
 }
 
-export function GambarTempat({ src, alt, deteksi }: GambarTempatProps) {
+export function GambarTempat({ src, alt, deteksi, kredit }: GambarTempatProps) {
   const [keadaan, setKeadaan] = useState<KeadaanGambar>("memuat");
 
   return (
@@ -79,9 +81,22 @@ export function GambarTempat({ src, alt, deteksi }: GambarTempatProps) {
             </div>
           ))}
       </div>
-      {deteksi && keadaan === "dimuat" && (
-        <figcaption className="text-kecil text-teks-sekunder">
-          {ringkasanDeteksi(deteksi)}
+      {((deteksi && keadaan === "dimuat") || kredit) && (
+        <figcaption className="flex flex-col gap-1 text-kecil text-teks-sekunder">
+          {deteksi && keadaan === "dimuat" && <span>{ringkasanDeteksi(deteksi)}</span>}
+          {kredit && (
+            <span className="text-mini wrap-break-word">
+              Foto: {kredit.pembuat}, {kredit.lisensi}
+              {kredit.url && (
+                <>
+                  {" · "}
+                  <a href={kredit.url} target="_blank" rel="noopener noreferrer" className="rounded-kontrol underline underline-offset-2">
+                    sumber<span className="sr-only"> foto (membuka tab baru)</span>
+                  </a>
+                </>
+              )}
+            </span>
+          )}
         </figcaption>
       )}
     </figure>

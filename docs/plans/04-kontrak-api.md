@@ -241,6 +241,7 @@ Respons 200:
         {
           "id": "a91c...",
           "url": "https://<proyek>.supabase.co/storage/v1/object/public/foto-laporan/...",
+          "atribusi": { "pembuat": "Budi Santoso", "lisensi": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:..." },
           "statusDeteksi": "selesai",
           "deteksi": [
             { "label": "ramp", "keyakinan": 0.92, "bbox": { "x": 0.21, "y": 0.44, "w": 0.35, "h": 0.30 } }
@@ -252,7 +253,7 @@ Respons 200:
 }
 ```
 
-Diurutkan dari yang terbaru. `verifikasi.milikSaya` bernilai `null` jika belum login atau belum memverifikasi. Laporan `ditolak` tidak pernah tampil, termasuk untuk pemiliknya. `laporanSaya` bernilai `true` untuk laporan milik pengguna yang login, supaya halaman tidak menampilkan tombol verifikasi untuk laporan sendiri. `tempat` dan `fasilitas` ikut dikembalikan supaya halaman bukti tidak perlu memanggil endpoint lain; `fasilitas` berbentuk sama seperti satu item di `GET /api/tempat/{id}`, dengan `jumlahLaporan` dan `jumlahFoto` dihitung dari laporan yang tampil. Galat: `400 VALIDASI_GAGAL` jika `fitur` tidak dikenali, `404 TIDAK_DITEMUKAN` jika tempat tidak ada.
+Diurutkan dari yang terbaru. `verifikasi.milikSaya` bernilai `null` jika belum login atau belum memverifikasi. Laporan `ditolak` tidak pernah tampil, termasuk untuk pemiliknya. `laporanSaya` bernilai `true` untuk laporan milik pengguna yang login, supaya halaman tidak menampilkan tombol verifikasi untuk laporan sendiri. `tempat` dan `fasilitas` ikut dikembalikan supaya halaman bukti tidak perlu memanggil endpoint lain; `fasilitas` berbentuk sama seperti satu item di `GET /api/tempat/{id}`, dengan `jumlahLaporan` dan `jumlahFoto` dihitung dari laporan yang tampil. Galat: `400 VALIDASI_GAGAL` jika `fitur` tidak dikenali, `404 TIDAK_DITEMUKAN` jika tempat tidak ada. `foto[].atribusi` bernilai `null` untuk foto yang diambil sendiri, dan berisi pembuat, lisensi, serta URL sumber untuk foto berlisensi terbuka.
 
 ### GET /api/tempat/{id}/kesesuaian
 

@@ -17,11 +17,15 @@ export type RingkasanVerifikasiLaporan = {
   milikSaya: JenisVerifikasi | null;
 };
 
+// Diisi hanya untuk foto berlisensi terbuka, misalnya dari Wikimedia Commons atau Mapillary.
+export type AtribusiFoto = { pembuat: string; lisensi: string; url: string | null };
+
 export type FotoBukti = {
   id: string;
   url: string;
   statusDeteksi: StatusDeteksi;
   deteksi: Deteksi[];
+  atribusi: AtribusiFoto | null;
 };
 
 export type LaporanBukti = {

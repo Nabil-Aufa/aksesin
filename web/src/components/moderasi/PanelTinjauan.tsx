@@ -77,6 +77,7 @@ export function PanelTinjauan({ ref, item, memutuskan, onPutuskan, onAbaikanTand
                 src={f.url}
                 alt={`Foto ${i + 1} dari ${item.pelapor.nama} untuk ${item.fitur.nama.toLowerCase()}`}
                 deteksi={f.statusDeteksi === "selesai" ? f.deteksi : undefined}
+                kredit={f.atribusi}
               />
             ))
           ) : (

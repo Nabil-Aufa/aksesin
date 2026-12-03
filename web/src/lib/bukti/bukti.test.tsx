@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { KartuLaporan } from "@/components/bukti/KartuLaporan";
+import { GambarTempat } from "@/components/ui/GambarTempat";
 import { buktiContoh, ubahVerifikasi, ubahVerifikasiContoh } from "./ambil";
 import { keFasilitas, keLaporanBukti } from "./server";
 import { hitungVerifikasi, tingkatKepercayaan, type LaporanBukti } from "./tipe";
@@ -248,5 +249,42 @@ describe("KartuLaporan", () => {
 
   test("laporan yang ditinjau moderator diberi keterangan", () => {
     expect(render({ ...laporan, statusModerasi: "perlu_tinjau" }, true)).toContain("sedang ditinjau moderator");
+  });
+});
+
+describe("atribusi foto", () => {
+  test("foto berlisensi terbuka membawa pembuat, lisensi, dan sumber", () => {
+    const foto = (atribusi: Record<string, string | null>) =>
+      keLaporanBukti(
+        {
+          report_id: LAPORAN,
+          user_id: ORANG_LAIN,
+          status_dilaporkan: "tersedia",
+          nilai_numerik: null,
+          catatan: null,
+          status_moderasi: "aktif",
+          dibuat_pada: "2026-12-01T10:00:00+07:00",
+          users: { nama: "Nabil" },
+          photos: [{ photo_id: "f", url_penyimpanan: "https://contoh.invalid/f.jpg", status_deteksi: "menunggu", ai_detections: [], ...atribusi }],
+          verifications: [],
+        },
+        null,
+      ).foto[0].atribusi;
+    expect(foto({ atribusi_pembuat: "Budi", atribusi_lisensi: "CC BY-SA 4.0", atribusi_url: "https://commons.wikimedia.org/wiki/File:A.jpg" })).toEqual({
+      pembuat: "Budi",
+      lisensi: "CC BY-SA 4.0",
+      url: "https://commons.wikimedia.org/wiki/File:A.jpg",
+    });
+    expect(foto({ atribusi_pembuat: null, atribusi_lisensi: null, atribusi_url: null })).toBeNull();
+  });
+
+  test("kredit tampil di bawah foto dengan tautan sumber yang terbuka di tab baru", () => {
+    const html = renderToStaticMarkup(
+      <GambarTempat src="/a.jpg" alt="Ramp" kredit={{ pembuat: "Budi", lisensi: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/" }} />,
+    );
+    expect(html).toContain("Foto: Budi, CC BY-SA 4.0");
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(renderToStaticMarkup(<GambarTempat src="/a.jpg" alt="Ramp" />)).not.toContain("figcaption");
   });
 });
