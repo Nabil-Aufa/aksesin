@@ -39,22 +39,9 @@ export const daftarFitur: { kode: KodeFitur; nama: string; satuan: string | null
 
 export class TempatTidakDitemukan extends Error {}
 
-async function adalahGalatApi(respons: Response) {
-  if (!respons.headers.get("content-type")?.includes("application/json")) return false;
-  const isi = await respons.json().catch(() => null);
-  return Boolean(isi?.galat);
-}
-
 export async function ambilDetailTempat(id: string, signal?: AbortSignal): Promise<DetailTempat> {
   const respons = await fetch(`/api/tempat/${encodeURIComponent(id)}`, { signal });
-
-  if (respons.status === 404) {
-    if (await adalahGalatApi(respons)) throw new TempatTidakDitemukan();
-    // Endpoint dari #16 belum ada. Selama itu, pakai data contoh.
-    const contoh = detailContoh(id);
-    if (!contoh) throw new TempatTidakDitemukan();
-    return contoh;
-  }
+  if (respons.status === 404) throw new TempatTidakDitemukan();
   if (!respons.ok) throw new Error(`Detail tempat gagal dimuat (${respons.status})`);
   return respons.json();
 }
@@ -66,12 +53,6 @@ export async function imporTempat(sumberEksternalId: string, signal?: AbortSigna
     body: JSON.stringify({ sumberEksternalId }),
     signal,
   });
-
-  if (respons.status === 404 && !(await adalahGalatApi(respons))) {
-    const contoh = tempatContoh.find((t) => t.sumberEksternalId === sumberEksternalId);
-    if (!contoh) throw new TempatTidakDitemukan();
-    return `contoh-impor-${encodeURIComponent(sumberEksternalId)}`;
-  }
   if (respons.status === 404) throw new TempatTidakDitemukan();
   if (!respons.ok) throw new Error(`Tempat gagal diimpor (${respons.status})`);
   const isi: { id: string } = await respons.json();

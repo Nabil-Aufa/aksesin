@@ -19,6 +19,7 @@ const skemaCari = z
     lat: z.coerce.number().min(-90).max(90).optional(),
     lon: z.coerce.number().min(-180).max(180).optional(),
     urutkan: z.enum(["relevansi", "jarak", "skor"]).default("relevansi"),
+    lokal: z.enum(["1"]).optional(),
     kategori: z
       .string()
       .optional()
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
     const detail = Object.fromEntries(hasilValidasi.error.issues.map((i) => [String(i.path[0]), i.message]));
     return galat(400, "VALIDASI_GAGAL", "Parameter pencarian tidak valid", detail);
   }
-  const { q, lat, lon, urutkan, kategori } = hasilValidasi.data;
+  const { q, lat, lon, urutkan, kategori, lokal } = hasilValidasi.data;
   const lokasi = lat !== undefined && lon !== undefined ? { lat, lon } : null;
 
   const supabase = await createClient();
@@ -50,7 +51,8 @@ export async function GET(request: Request) {
     return galat(500, "GALAT_SERVER", "Pencarian gagal dimuat");
   }
 
-  if (hasil.length < MINIMAL_HASIL_LOKAL && kategori.length === 0) {
+  // lokal=1 dipakai saat pengguna masih mengetik, karena kebijakan Nominatim melarang pencarian sambil mengetik.
+  if (!lokal && hasil.length < MINIMAL_HASIL_LOKAL && kategori.length === 0) {
     try {
       const sudahAda = new Set(hasil.map((t) => t.sumberEksternalId));
       const luar = (await cariNominatim(q))

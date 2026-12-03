@@ -10,7 +10,7 @@ import { ChipStatusFasilitas, penandaKepercayaan } from "@/components/ui/Chip";
 import { PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { TautanTombol, Tombol } from "@/components/ui/Tombol";
 import { useSudahMasuk } from "@/lib/auth/sesi";
-import { adalahTempatContoh, ambilBukti, ubahVerifikasi, ubahVerifikasiContoh, type HasilVerifikasi } from "@/lib/bukti/ambil";
+import { ambilBukti, ubahVerifikasi, type HasilVerifikasi } from "@/lib/bukti/ambil";
 import { kirimTanda, type HasilAksi } from "@/lib/moderasi/klien";
 import type { BuktiFasilitas, JenisVerifikasi } from "@/lib/bukti/tipe";
 import { daftarFitur, TempatTidakDitemukan, ukuranBerlabel } from "@/lib/tempat/detail";
@@ -44,19 +44,8 @@ export function HalamanBukti({ id, kode }: HalamanBuktiProps) {
     return () => pembatal.abort();
   }, [id, kode, kunci, sudahMasuk]);
 
-  async function verifikasi(idLaporan: string, sebelumnya: JenisVerifikasi | null, dipilih: JenisVerifikasi): Promise<HasilVerifikasi> {
-    if (adalahTempatContoh(id)) {
-      const laporan = keadaan?.jenis === "data" ? keadaan.data.laporan.find((l) => l.id === idLaporan) : undefined;
-      const dasar = laporan ? { ...laporan.verifikasi, milikSaya: sebelumnya } : { setuju: 0, sanggah: 0, milikSaya: sebelumnya };
-      return { ok: true, verifikasi: ubahVerifikasiContoh(dasar, dipilih) };
-    }
-    return ubahVerifikasi(idLaporan, sebelumnya, dipilih);
-  }
-
-  async function tandai(idLaporan: string, alasan: string): Promise<HasilAksi<unknown>> {
-    if (adalahTempatContoh(id)) return { ok: true, data: null };
-    return kirimTanda(idLaporan, alasan);
-  }
+  const verifikasi = ubahVerifikasi;
+  const tandai = kirimTanda;
 
   const data = keadaan?.kunci === kunci && keadaan.jenis === "data" ? keadaan.data : null;
   const memuat = !keadaan || keadaan.kunci !== kunci;

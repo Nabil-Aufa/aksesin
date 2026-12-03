@@ -1,5 +1,4 @@
 import type { RingkasanTempat } from "@/types/tempat";
-import { cariDataContoh } from "@/lib/tempat/data-contoh";
 
 export type Koordinat = { lat: number; lon: number };
 
@@ -15,18 +14,8 @@ export function jarakMeter(a: Koordinat, b: Koordinat) {
   return 2 * JARI_JARI_BUMI_METER * Math.asin(Math.sqrt(h));
 }
 
-export function terdekatDataContoh(lokasi: Koordinat | null, jumlah: number) {
-  const semua: RingkasanTempat[] = cariDataContoh("").filter((t) => t.sudahDiimpor);
-  const denganJarak = semua.map((t) => ({
-    ...t,
-    jarakMeter: lokasi
-      ? Math.round(jarakMeter(lokasi, { lat: t.latitude, lon: t.longitude }))
-      : t.jarakMeter,
-  }));
-  return denganJarak
-    .sort((a, b) => (a.jarakMeter ?? Infinity) - (b.jarakMeter ?? Infinity))
-    .slice(0, jumlah);
-}
+// Endpoint dari #18 belum ada. Halaman menampilkan keterangan, bukan data contoh.
+export class TerdekatBelumTersedia extends Error {}
 
 export async function tempatTerdekat(
   lokasi: Koordinat,
@@ -36,8 +25,7 @@ export async function tempatTerdekat(
   const parameter = new URLSearchParams({ lat: String(lokasi.lat), lon: String(lokasi.lon) });
   const respons = await fetch(`/api/tempat/terdekat?${parameter}`, { signal });
 
-  // Endpoint dari #18 belum ada. Selama masih 404, pakai data contoh.
-  if (respons.status === 404) return terdekatDataContoh(lokasi, jumlah);
+  if (respons.status === 404) throw new TerdekatBelumTersedia();
   if (!respons.ok) throw new Error(`Gagal memuat tempat terdekat (${respons.status})`);
 
   const isi: { hasil: RingkasanTempat[] } = await respons.json();

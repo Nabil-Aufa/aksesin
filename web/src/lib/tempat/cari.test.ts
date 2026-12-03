@@ -46,12 +46,6 @@ describe("cariDataContoh", () => {
 });
 
 describe("cariTempat", () => {
-  test("memakai data contoh selama endpoint masih 404", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
-    const hasil = await cariTempat({ kataKunci: "kopi" });
-    expect(hasil.map((t) => t.nama)).toEqual(["Kopi Ruang Teduh"]);
-  });
-
   test("mengirim kata kunci, kategori, dan lokasi sebagai parameter", async () => {
     const fetchPalsu = vi.fn(async (url: string) => {
       void url;
@@ -68,6 +62,16 @@ describe("cariTempat", () => {
     expect(url.searchParams.get("q")).toBe("perpus");
     expect(url.searchParams.get("kategori")).toBe("ramp,lift");
     expect(url.searchParams.get("lat")).toBe("-7.77");
+  });
+
+  test("saat mengetik hanya mencari data lokal tanpa OpenStreetMap", async () => {
+    const fetchPalsu = vi.fn(async (url: string) => {
+      void url;
+      return Response.json({ hasil: [] });
+    });
+    vi.stubGlobal("fetch", fetchPalsu);
+    await cariTempat({ kataKunci: "perpus", hanyaLokal: true });
+    expect(new URL(String(fetchPalsu.mock.calls[0][0]), "http://lokal").searchParams.get("lokal")).toBe("1");
   });
 
   test("galat server dilempar supaya halaman menampilkan keadaan galat", async () => {

@@ -19,7 +19,8 @@ Layanan AI Aksesin berjalan di Azure Container Apps, region East Asia, memakai s
 | Container Apps environment | `aksesin-env`, tanpa penyimpanan log |
 | Container app | `aksesin-ai` |
 | Workload profile | Consumption |
-| CPU dan memori | 0.5 vCPU, 1 GiB |
+| CPU dan memori | 2 vCPU, 4 GiB |
+| Image saat ini | `ghcr.io/nabil-aufa/aksesin-ai:sha-d561dc4` (hasil merge #50) |
 | Replika | minimum 0, maksimum 1 |
 | Ingress | HTTP, menerima traffic dari mana saja |
 | Target port | 8000 |
@@ -50,7 +51,7 @@ Package `aksesin-ai` di GHCR sudah publik, sehingga container app dapat menarikn
 
 | Nama | Nilai |
 |---|---|
-| `MODE_DETEKSI` | `sementara`, diganti `gabungan` setelah #50 di-merge |
+| `MODE_DETEKSI` | `gabungan`. Nilai `sementara` masih tersedia untuk pengujian tanpa model |
 | `API_KEY` | Rahasia, dibagikan lewat jalur pribadi. Nilainya sama dengan `AI_SERVICE_API_KEY` di Vercel |
 
 ## URL
@@ -64,25 +65,20 @@ Package `aksesin-ai` di GHCR sudah publik, sehingga container app dapat menarikn
 ```json
 {
   "status": "ok",
-  "mode": "sementara",
-  "versiModel": "sementara-v0"
+  "mode": "gabungan",
+  "versiModel": "aksesin-gabungan-v1"
 }
 ```
 
-Karena replika minimum 0, permintaan pertama setelah layanan tidak dipakai bisa memakan beberapa detik.
+Karena replika minimum 0, permintaan pertama setelah layanan tidak dipakai lebih lambat karena model harus dimuat ke memori. Pada pengujian 3 Desember 2026, `POST /deteksi` dengan satu foto selesai dalam sekitar 2 detik untuk permintaan pertama dan 1–1,5 detik setelahnya. Sebelum demo, kirim satu permintaan ke `/kesehatan` atau naikkan replika minimum ke 1 sementara.
 
 `POST /deteksi` tanpa header `X-Api-Key` yang benar mengembalikan 401 `TIDAK_TERAUTENTIKASI`.
 
-## Saat detektor gabungan (#50) di-merge
+### Peralihan ke detektor gabungan
 
-Konfigurasi di atas hanya cukup untuk `MODE_DETEKSI=sementara`, yang tidak memuat model. Detektor gabungan memuat PyTorch beserta DINOv2 dan OWL-ViT, yang tidak muat di 1 GiB. Setelah #50 di-merge dan image barunya selesai dibangun:
+Selesai pada 3 Desember 2026, setelah #50 di-merge. Detektor gabungan memuat PyTorch beserta DINOv2 dan OWL-ViT, yang tidak muat di ukuran awal 0.5 vCPU dan 1 GiB. Lewat **Edit and deploy**, image diganti ke `sha-d561dc4`, **CPU and memory** dinaikkan ke 2 vCPU dan 4 Gi, dan `MODE_DETEKSI` diubah ke `gabungan`. Formulir container di environment ini mengizinkan 0,25 sampai 4 vCPU dan 0,1 sampai 8 GiB, dengan memori dua kali jumlah vCPU.
 
-1. Lewat **Edit and deploy**, ganti image ke tag `sha-...` hasil merge #50.
-2. Ubah **CPU and memory** menjadi **2 vCPU, 4 Gi**. Profil Consumption mengizinkan sampai 4 vCPU dan 8 GiB per container.
-3. Ubah `MODE_DETEKSI` menjadi `gabungan`, lalu buat revision baru.
-4. Pastikan `GET /kesehatan` menampilkan `"mode": "gabungan"`, lalu perbarui contoh respons dan tabel konfigurasi di dokumen ini.
-
-Dengan replika minimum 0, permintaan pertama setelah layanan diam akan lebih lama karena image lebih besar dan model harus dimuat ke memori. Sebelum demo, kirim satu permintaan ke `/kesehatan` atau naikkan replika minimum ke 1 sementara. Biaya dihitung per detik pemakaian CPU dan memori, jadi ukuran yang lebih besar menghabiskan kredit lebih cepat saat layanan aktif.
+Biaya dihitung per detik pemakaian CPU dan memori saat layanan aktif, jadi ukuran ini menghabiskan kredit Azure for Students sekitar empat kali lebih cepat dari sebelumnya. Replika minimum tetap 0 supaya tidak ada biaya saat layanan diam.
 
 ## Catatan
 

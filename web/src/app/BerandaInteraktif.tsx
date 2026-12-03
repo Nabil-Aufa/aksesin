@@ -11,7 +11,7 @@ import { PratinjauPencocokan } from "@/components/tempat/PratinjauPencocokan";
 import { KerangkaHasil, PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { Tombol } from "@/components/ui/Tombol";
 import { kunciTempat } from "@/lib/tempat/penanda";
-import { tempatTerdekat, terdekatDataContoh, type Koordinat } from "@/lib/tempat/terdekat";
+import { tempatTerdekat, TerdekatBelumTersedia, type Koordinat } from "@/lib/tempat/terdekat";
 import type { RingkasanTempat } from "@/types/tempat";
 
 const JUMLAH_SEKITAR = 3;
@@ -22,7 +22,10 @@ type KeadaanLokasi =
   | { jenis: "ditolak" }
   | { jenis: "ada"; koordinat: Koordinat };
 
-type Respons = { kunci: string; hasil: RingkasanTempat[] } | { kunci: string; galat: true };
+type Respons =
+  | { kunci: string; hasil: RingkasanTempat[] }
+  | { kunci: string; galat: true }
+  | { kunci: string; belumTersedia: true };
 
 export function BerandaInteraktif() {
   const [lokasi, setLokasi] = useState<KeadaanLokasi>({ jenis: "awal" });
@@ -156,17 +159,15 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
       .then((hasil) => setRespons({ kunci, hasil }))
       .catch((galat: unknown) => {
         if (galat instanceof DOMException && galat.name === "AbortError") return;
-        setRespons({ kunci, galat: true });
+        setRespons(galat instanceof TerdekatBelumTersedia ? { kunci, belumTersedia: true } : { kunci, galat: true });
       });
     return () => pembatal.abort();
   }, [lat, lon, kunci]);
 
   const memuat = Boolean(koordinat) && respons?.kunci !== kunci;
   const galat = !memuat && respons !== null && "galat" in respons;
-  const hasil =
-    koordinat && !memuat && respons && "hasil" in respons
-      ? respons.hasil
-      : terdekatDataContoh(null, JUMLAH_SEKITAR);
+  const belumTersedia = !memuat && respons !== null && "belumTersedia" in respons;
+  const hasil = koordinat && !memuat && respons && "hasil" in respons ? respons.hasil : [];
 
   return (
     <section
@@ -183,9 +184,11 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
           >
             Di sekitarmu
           </h2>
-          <p className="hidden text-isi text-teks-sekunder lg:block">
-            {koordinat ? "Diurutkan dari yang paling dekat dengan lokasimu" : "Tempat yang sudah dinilai di Yogyakarta"}
-          </p>
+          {koordinat && hasil.length > 0 && (
+            <p className="hidden text-isi text-teks-sekunder lg:block">
+              Diurutkan dari yang paling dekat dengan lokasimu
+            </p>
+          )}
         </div>
         <Link
           href="/cari?tampilan=peta"
@@ -211,8 +214,32 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
             Izin lokasi ditolak di browser. Ketik nama kota atau alamat, atau izinkan lokasi lewat
             ikon gembok di bilah alamat.
           </PesanKeadaan>
+        ) : !koordinat ? (
+          <PesanKeadaan
+            ikon={LocateFixed}
+            judul="Lihat tempat di sekitarmu"
+            aksi={
+              <Tombol varian="sekunder" onClick={onCariAlamat}>
+                Cari dengan nama atau alamat
+              </Tombol>
+            }
+          >
+            Tekan “Gunakan lokasi saya” di atas untuk melihat tempat terdekat, atau cari tempat dengan nama.
+          </PesanKeadaan>
         ) : memuat ? (
           <KerangkaHasil jumlah={JUMLAH_SEKITAR} />
+        ) : belumTersedia ? (
+          <PesanKeadaan
+            ikon={MapPinOff}
+            judul="Tempat terdekat belum bisa ditampilkan"
+            aksi={
+              <Tombol varian="sekunder" onClick={onCariAlamat}>
+                Cari dengan nama atau alamat
+              </Tombol>
+            }
+          >
+            Pencarian berdasarkan lokasi sedang disiapkan. Sementara itu, cari tempat dengan nama atau alamat.
+          </PesanKeadaan>
         ) : galat ? (
           <PesanKeadaan
             ikon={WifiOff}
@@ -221,6 +248,10 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
             aksi={<Tombol onClick={() => setPercobaan((n) => n + 1)}>Coba lagi</Tombol>}
           >
             Koneksi terputus atau server sedang sibuk.
+          </PesanKeadaan>
+        ) : hasil.length === 0 ? (
+          <PesanKeadaan ikon={Search} judul="Belum ada tempat yang dinilai di dekatmu">
+            Cari tempat dengan nama, lalu buka halamannya untuk mulai menilai.
           </PesanKeadaan>
         ) : (
           <ul className="grid gap-3 lg:grid-cols-3 lg:gap-6">
