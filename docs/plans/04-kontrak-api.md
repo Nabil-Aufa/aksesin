@@ -542,8 +542,8 @@ Aturan:
 
 ### #27 Mengintegrasikan hasil deteksi ke alur unggah foto
 
-- [ ] `POST /api/laporan` memanggil layanan AI dan menyimpan hasilnya sesuai urutan proses di dokumen ini.
-- [ ] Mematikan layanan AI tidak menggagalkan pengiriman laporan. Foto berstatus `gagal`.
-- [ ] `POST /api/laporan/{id}/deteksi-ulang` berhasil mendeteksi foto berstatus `gagal` setelah layanan AI hidup kembali.
-- [ ] `AI_SERVICE_API_KEY` tidak pernah muncul di bundle JavaScript browser.
-- [ ] Laporan berstatus `tersedia` untuk `ramp` dengan foto tanpa deteksi ramp berubah menjadi `perlu_tinjau`.
+- [x] `POST /api/laporan` memanggil layanan AI dan menyimpan hasilnya sesuai urutan proses di dokumen ini.
+- [x] Mematikan layanan AI tidak menggagalkan pengiriman laporan. Foto berstatus `gagal`.
+- [x] `POST /api/laporan/{id}/deteksi-ulang` berhasil mendeteksi foto berstatus `gagal` setelah layanan AI hidup kembali.
+- [x] `AI_SERVICE_API_KEY` tidak pernah muncul di bundle JavaScript browser.
+- [x] Laporan berstatus `tersedia` untuk `toilet_aksesibel` dengan foto tanpa deteksi toilet aksesibel berubah menjadi `perlu_tinjau`. Untuk `ramp`, keyakinan rendah tidak dianggap bertentangan, sesuai [Algoritma Penilaian](05-algoritma-penilaian.md#kecocokan-hasil-deteksi-ai).

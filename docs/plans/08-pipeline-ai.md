@@ -181,7 +181,7 @@ Kepala klasifikasi yang dilatih sendiri menaikkan AUC `ramp` dan `tangga` secara
 | AUC `toilet_aksesibel` | ≥ 0,90 | 0,98 |
 | AUC `ramp` | ≥ 0,80 | 0,82 |
 | Waktu deteksi per foto di laptop pengembang (Intel Core i5-13420H) | < 3 detik | Sekitar 1,2 detik |
-| Waktu respons p95 di hosting produksi | < 3 detik | Diukur setelah hosting tersedia, lihat #26 |
+| Waktu respons p95 di hosting produksi | < 3 detik | 1,95 detik, lihat [Pengukuran di produksi](#pengukuran-di-produksi) |
 
 ## Layanan deteksi
 
@@ -217,6 +217,20 @@ ai-service/
 - `requirements.txt` berisi dependensi layanan tanpa PyTorch. CI hanya memasang berkas ini, karena pengujian unit memakai pengekstrak fitur tiruan.
 - `requirements-model.txt` berisi PyTorch dan Transformers. Image Docker memasang PyTorch versi CPU dari indeks resmi PyTorch supaya ukurannya jauh lebih kecil, mengunduh kedua model pralatih saat image dibangun, lalu menyalakan `HF_HUB_OFFLINE=1` sehingga layanan tidak mengunduh apa pun saat berjalan.
 - Layanan memerlukan sekitar 1,5 GB memori. Hosting disarankan memakai minimal 2 vCPU dan 4 GiB memori.
+
+### Pengukuran di produksi
+
+Diukur pada 3 Desember 2026 di Azure Container Apps (East Asia, 2 vCPU, 4 GiB, image `sha-d561dc4`). Permintaan dikirim satu per satu dari Yogyakarta ke `POST /deteksi` dengan lima foto laporan data demo berukuran 600 sampai 1.600 piksel yang disimpan di Supabase Storage. Waktu dihitung dari sisi klien, termasuk jaringan dan unduhan foto oleh layanan.
+
+| Pengukuran | Hasil |
+|---|---|
+| Jumlah permintaan | 30, seluruhnya berhasil |
+| Median | 1,02 detik |
+| Rata-rata | 1,12 detik |
+| p95 | 1,95 detik |
+| Maksimum | 2,00 detik |
+
+Karena replika minimum diatur 0 untuk menghemat kredit, layanan yang lama tidak dipakai perlu dinyalakan ulang. Pada pengukuran ini, `GET /kesehatan` pertama membutuhkan 12,1 detik, dan deteksi pertama setelahnya 2,8 detik. Sebelum demo, kirim satu permintaan ke `GET /kesehatan` supaya model sudah termuat.
 
 ## Pengembangan berikutnya
 
@@ -261,11 +275,11 @@ ai-service/
 
 ### #26 Membungkus model ke dalam layanan FastAPI
 
-- [ ] Detektor `gabungan` mengimplementasikan antarmuka yang sama dengan detektor `sementara`.
-- [ ] Mengganti `MODE_DETEKSI` di hosting layanan AI tidak memerlukan perubahan apa pun di aplikasi web.
-- [ ] `GET /kesehatan` menampilkan mode dan versi model yang sedang aktif.
-- [ ] Waktu respons p95 memenuhi target di bagian evaluasi, diukur di hosting produksi.
-- [ ] Pengujian unit memakai model tiruan dan tidak mengunduh bobot sungguhan.
+- [x] Detektor `gabungan` mengimplementasikan antarmuka yang sama dengan detektor `sementara`.
+- [x] Mengganti `MODE_DETEKSI` di hosting layanan AI tidak memerlukan perubahan apa pun di aplikasi web.
+- [x] `GET /kesehatan` menampilkan mode dan versi model yang sedang aktif.
+- [x] Waktu respons p95 memenuhi target di bagian evaluasi, diukur di hosting produksi.
+- [x] Pengujian unit memakai model tiruan dan tidak mengunduh bobot sungguhan.
 
 ### #28 Membandingkan akurasi model siap pakai dengan model hasil transfer learning
 

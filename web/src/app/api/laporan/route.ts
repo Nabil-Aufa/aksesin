@@ -1,3 +1,4 @@
+import { deteksiFotoLaporan, statusModerasiTerkini } from "@/lib/laporan/ai";
 import { createClient } from "@/lib/supabase/server";
 import { galatPerKolom, skemaLaporan, type LaporanTerkirim } from "@/lib/laporan/skema";
 
@@ -65,18 +66,17 @@ export async function POST(request: Request) {
           ukuran_byte: f.ukuranByte,
         })),
       )
-      .select("photo_id, status_deteksi");
+      .select("photo_id, url_penyimpanan");
     if (simpanFoto.error) {
       await supabase.from("reports").delete().eq("report_id", simpan.data.report_id);
       return galat(500, "GALAT_SERVER", "Foto gagal disimpan. Laporan belum terkirim, coba lagi.");
     }
-    // Pemanggilan layanan AI dan penyimpanan ai_detections ditambahkan di #27.
-    foto = simpanFoto.data.map((f) => ({ id: f.photo_id, statusDeteksi: f.status_deteksi, deteksi: [] }));
+    foto = await deteksiFotoLaporan(simpanFoto.data.map((f) => ({ id: f.photo_id, url: f.url_penyimpanan })));
   }
 
   const respons: LaporanTerkirim = {
     id: simpan.data.report_id,
-    statusModerasi: simpan.data.status_moderasi,
+    statusModerasi: (foto.length > 0 && (await statusModerasiTerkini(simpan.data.report_id))) || simpan.data.status_moderasi,
     foto,
   };
   return Response.json(respons, { status: 201 });

@@ -15,6 +15,8 @@ const tiruan = vi.hoisted(() => ({
   tempatAda: true,
   sisip: vi.fn(),
   hapus: vi.fn(),
+  deteksi: vi.fn(),
+  statusTerkini: "aktif" as string | null,
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -38,12 +40,24 @@ vi.mock("@/lib/supabase/server", () => ({
         const data =
           tabel === "reports"
             ? { report_id: "laporan-1", status_moderasi: "aktif" }
-            : (baris as unknown[]).map((_, i) => ({ photo_id: `foto-${i}`, status_deteksi: "menunggu" }));
+            : (baris as unknown[]).map((_, i) => ({ photo_id: `foto-${i}`, url_penyimpanan: `https://contoh.supabase.co/foto-${i}.jpg` }));
         return { select: () => (tabel === "reports" ? { single: async () => ({ data, error: null }) } : Promise.resolve({ data, error: null })) };
       },
       delete: () => ({ eq: async () => tiruan.hapus(tabel) }),
     }),
   }),
+}));
+
+vi.mock("@/lib/laporan/ai", () => ({
+  deteksiFotoLaporan: async (foto: { id: string; url: string }[]) => {
+    tiruan.deteksi(foto);
+    return foto.map((f) => ({
+      id: f.id,
+      statusDeteksi: "selesai",
+      deteksi: [{ label: "pintu", keyakinan: 0.9, bbox: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 } }],
+    }));
+  },
+  statusModerasiTerkini: async () => tiruan.statusTerkini,
 }));
 
 const { POST } = await import("@/app/api/laporan/route");
@@ -179,13 +193,27 @@ describe("POST /api/laporan", () => {
     expect((await POST(minta(isianSah()))).status).toBe(404);
   });
 
+  test("status moderasi di respons mengikuti hasil pemeriksaan deteksi", async () => {
+    tiruan.statusTerkini = "perlu_tinjau";
+    const respons = await POST(minta(isianSah()));
+    tiruan.statusTerkini = "aktif";
+    expect((await respons.json()).statusModerasi).toBe("perlu_tinjau");
+    expect(tiruan.deteksi).toHaveBeenCalledWith([{ id: "foto-0", url: "https://contoh.supabase.co/foto-0.jpg" }]);
+  });
+
   test("isian sah menyimpan laporan dan foto lalu mengembalikan 201", async () => {
     const respons = await POST(minta(isianSah({ catatan: "  Pintu samping  " })));
     expect(respons.status).toBe(201);
     expect(await respons.json()).toEqual({
       id: "laporan-1",
       statusModerasi: "aktif",
-      foto: [{ id: "foto-0", statusDeteksi: "menunggu", deteksi: [] }],
+      foto: [
+        {
+          id: "foto-0",
+          statusDeteksi: "selesai",
+          deteksi: [{ label: "pintu", keyakinan: 0.9, bbox: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 } }],
+        },
+      ],
     });
     expect(tiruan.sisip).toHaveBeenCalledWith("reports", {
       place_id: ID_TEMPAT,

@@ -307,10 +307,12 @@ Fungsi dipanggil oleh trigger berikut:
 
 | Trigger pada tabel | Peristiwa | Menghitung ulang |
 |---|---|---|
-| `reports` | insert, update `status_moderasi` | Fasilitas yang dilaporkan |
+| `reports` | insert, delete, update `status_moderasi`, `status_dilaporkan`, atau `nilai_numerik` | Fasilitas yang dilaporkan |
 | `verifications` | insert, delete | Fasilitas dari laporan yang diverifikasi |
-| `photos` | insert | Fasilitas dari laporan pemilik foto |
+| `photos` | insert, update `status_deteksi` | Fasilitas dari laporan pemilik foto |
 | `ai_detections` | insert | Fasilitas dari laporan pemilik foto |
+
+Data impor OpenStreetMap disimpan di kolom `status_osm` dan `nilai_osm`, sehingga bisa dipulihkan jika semua laporan untuk fasilitas itu ditolak.
 
 Setelah sinkronisasi, fungsi yang sama memeriksa kecocokan deteksi AI dan mengubah `status_moderasi` laporan menjadi `perlu_tinjau` jika perlu. Aturannya ada di dokumen algoritma.
 
