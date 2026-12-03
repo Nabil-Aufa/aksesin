@@ -101,7 +101,22 @@ describe('Algoritma Skor Kesesuaian (K1 - K9)', () => {
     const toiletKriteria = res.kriteria.find((k) => k.kode === 'toilet_aksesibel')
     expect(toiletKriteria?.kepercayaanRendah).toBe(true)
     expect(toiletKriteria?.hasil).toBe('tidak_diketahui')
-    expect(toiletKriteria?.kondisiTempat).toBe('Belum diketahui')
+    expect(toiletKriteria?.kondisiTempat).toBe('Tidak tersedia')
+  })
+
+  it('Fasilitas tanpa data tidak ditandai kepercayaan rendah', () => {
+    const fasilitas: DataFasilitasTempat = {
+      akses_masuk: { status: 'tersedia', nilaiNumerik: 0, confidenceEfektif: CONFIDENCE_DEFAULT },
+      lebar_pintu: { status: 'tidak_diketahui', nilaiNumerik: null, confidenceEfektif: 0 },
+      ramp: { status: 'tidak_diketahui', confidenceEfektif: 0 },
+    }
+    const res = hitungKesesuaian(profilUtama, fasilitas, WAKTU_UJI)
+    for (const kode of ['lebar_pintu', 'ramp'] as const) {
+      const kriteria = res.kriteria.find((k) => k.kode === kode)
+      expect(kriteria?.kepercayaanRendah).toBe(false)
+      expect(kriteria?.hasil).toBe('tidak_diketahui')
+      expect(kriteria?.kondisiTempat).toBe('Belum diketahui')
+    }
   })
 
   it('K6: Hanya akses masuk dan pintu yang diketahui', () => {

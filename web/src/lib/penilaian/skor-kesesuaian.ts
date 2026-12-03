@@ -80,7 +80,8 @@ export function hitungKesesuaian(
     let hasil: HasilKriteria = 'tidak_diketahui'
     let kepercayaanRendah = false
 
-    if (data && confidence < AMBANG_CONFIDENCE_MINIMUM) {
+    // Fasilitas tanpa data (status tidak_diketahui) bukan data berkepercayaan rendah, jadi tidak ditandai.
+    if (data && status !== 'tidak_diketahui' && confidence < AMBANG_CONFIDENCE_MINIMUM) {
       hasil = 'tidak_diketahui'
       kepercayaanRendah = true
     } else if (status === 'tidak_diketahui') {
@@ -104,7 +105,8 @@ export function hitungKesesuaian(
     if (kode === 'lebar_pintu') syarat = `Lebar pintu minimal ${lebarPintuMin} cm`
 
     let kondisiTempat = 'Belum diketahui'
-    if (!kepercayaanRendah && hasil !== 'tidak_diketahui') {
+    // Untuk data berkepercayaan rendah, status aslinya tetap ditulis supaya tampilan bisa menyebut data yang diabaikan.
+    if (kepercayaanRendah || hasil !== 'tidak_diketahui') {
       if (kode === 'akses_masuk' && nilaiNumerik != null) {
         kondisiTempat = nilaiNumerik === 0 ? 'Tanpa undakan' : `Undakan ${nilaiNumerik} cm`
       } else if (kode === 'lebar_pintu' && nilaiNumerik != null) {
