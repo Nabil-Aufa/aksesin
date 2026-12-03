@@ -49,18 +49,19 @@ Sejak 10 Oktober 2026, dataset disusun dari tiga dataset publik berlisensi terbu
 | [Image Dataset of Accessibility Barriers](https://zenodo.org/records/6382090) (Zenodo) | Foto pintu masuk bangunan dari Wheelmap beserta kotak ramp, tangga, dan undakan yang dilabeli manusia | CC BY 4.0 | `ramp`, `tangga` |
 | [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) | Bagian validasi dan uji yang memuat kelas Door, Stairs, dan Toilet | Label CC BY 4.0, foto CC BY 2.0 | `pintu`, `tangga` |
 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Accessible_toilets), kategori Accessible toilets | Foto toilet yang diperiksa satu per satu oleh tim | CC BY, CC BY-SA, CC0, sesuai tiap foto | `toilet_aksesibel` |
+| Wikimedia Commons, kategori ramp kursi roda dan tangga depan serta pencarian foto gedung, ditambahkan 3 Desember 2026 | Foto pintu masuk bangunan dari dekat maupun dari kejauhan, sebagian dari Indonesia dan Asia | CC BY, CC BY-SA, CC0, sesuai tiap foto | `ramp`, `tangga`, `pintu` |
 
 Foto sendiri tetap boleh ditambahkan kemudian. Jika itu dilakukan, wajah dan plat nomor wajib dikaburkan, foto toilet hanya diambil saat kosong, dan tempat yang bukan area publik memerlukan izin pengelola.
 
 ### Komposisi
 
-Total 1.536 foto: 754 dari Zenodo, 630 dari Open Images, dan 152 dari Wikimedia Commons.
+Total 1.890 foto: 754 dari Zenodo, 630 dari Open Images, 152 foto toilet dari Wikimedia Commons, dan 354 foto pintu masuk bangunan dari Wikimedia Commons.
 
 | Kelas | Foto berisi objek | Foto tanpa objek | Kotak pembatas |
 |---|---|---|---|
-| `ramp` | 129 | 625 | 143 |
-| `tangga` | 781 | 600 | 1.150 |
-| `pintu` | 329 | 240 | 444 |
+| `ramp` | 327 | 747 | 143 |
+| `tangga` | 965 | 707 | 1.150 |
+| `pintu` | 511 | 332 | 444 |
 | `toilet_aksesibel` | 60 | 1.386 | 0 |
 
 ### Pelabelan
@@ -71,33 +72,38 @@ Setiap foto memiliki label tingkat foto untuk keempat kelas dengan nilai `1` (ad
 |---|---|
 | Zenodo | `ramp` dari label ramp. `tangga` dari label stair dan step setinggi 3 cm atau lebih. Foto yang hanya berisi step di bawah 3 cm diberi `null` untuk `tangga`, karena undakan serendah itu tidak termasuk definisi tangga di pedoman anotasi. `pintu` selalu `null` karena pintu tidak dilabeli. `toilet_aksesibel` selalu `0` karena seluruh fotonya bagian luar bangunan |
 | Open Images | `pintu` dari kelas Door, kecuali kotak yang lebih dari separuhnya berada di dalam kotak kendaraan atau lemari, karena pedoman anotasi tidak menganggap pintu kendaraan dan lemari sebagai pintu. `tangga` dari kelas Stairs. Foto yang memuat kelas Toilet diberi `null` untuk `toilet_aksesibel`, karena labelnya tidak membedakan kloset biasa dan kloset berpegangan |
+| Wikimedia Commons, pintu masuk bangunan | `ramp`, `tangga`, dan `pintu` dinilai visual per foto sesuai pedoman anotasi. `tangga` bernilai `1` jika ada undakan di jalur menuju pintu, termasuk satu undakan rendah. Kelas yang tidak dapat dipastikan dari foto diberi `null`. Foto ini tidak memiliki kotak pembatas |
 | Wikimedia Commons | `toilet_aksesibel` diperiksa visual satu per satu terhadap pedoman anotasi. Foto yang meragukan, seperti gambar ilustrasi, papan petunjuk tanpa pintu, atau kloset yang pegangannya tidak terlihat, tidak dipakai |
 
-Kotak pembatas berasal dari label sumber dan dipakai untuk melatih penilaian per bagian foto. Kelas `toilet_aksesibel` tidak memiliki kotak.
+Kotak pembatas berasal dari label sumber dan dipakai untuk melatih penilaian per bagian foto. Foto berisi objek yang tidak memiliki kotak, misalnya foto pintu masuk dari Wikimedia Commons, hanya dipakai kepala global. Jika dipakai kepala bagian, seluruh bagian fotonya akan dianggap tidak berisi objek. Kelas `toilet_aksesibel` tidak memiliki kotak.
 
 ### Pembagian data
 
 Dataset dibagi ke lima lipatan untuk validasi silang, dicatat di field `lipatan`. Foto yang hampir identik, yaitu yang nilai *difference hash*-nya berbeda paling banyak 6 bit, selalu ditempatkan di lipatan yang sama. Dengan begitu, foto yang sama dengan sudut sedikit berbeda tidak muncul sekaligus di data latih dan data uji.
 
+Foto pintu masuk dari Wikimedia Commons ditempatkan acak ke lima lipatan. Fitur globalnya sudah dibandingkan dengan seluruh foto set uji, dan tidak ada pasangan dengan kemiripan kosinus di atas 0,9.
+
 Pembagian per lokasi seperti rencana awal tidak bisa dilakukan, karena dataset publik tidak menyertakan identitas lokasi. Hal ini dicatat sebagai keterbatasan.
 
 ### Penyimpanan
 
-- `ai-service/dataset/anotasi.jsonl` menyimpan satu baris per foto: nama berkas, sumber, identitas foto di sumber, label tingkat foto, kotak pembatas ternormalisasi, lipatan, tautan asli, lisensi, dan pembuat.
+- `ai-service/dataset/anotasi.jsonl` menyimpan satu baris per foto latih: nama berkas, sumber, identitas foto di sumber, label tingkat foto, kotak pembatas ternormalisasi, lipatan, tautan asli, lisensi, dan pembuat.
+- `ai-service/dataset/uji.jsonl` menyimpan set uji foto pintu masuk dengan format yang sama tanpa field `lipatan`. Foto ini tidak pernah dipakai untuk melatih. Penjelasannya ada di bagian [Set uji foto pintu masuk](#set-uji-foto-pintu-masuk).
 - Foto tidak disimpan di repositori. Foto diunduh ulang dari sumber aslinya ke folder di luar repositori:
 
 ```bash
 cd ai-service
 pip install -r dataset/requirements.txt
-python dataset/unduh.py ../../aksesin-dataset/dataset-2026-10-10
+python dataset/unduh.py ../../aksesin-dataset/dataset-2026-12-03
+python dataset/unduh.py ../../aksesin-dataset/uji-2026-12-03 --anotasi dataset/uji.jsonl
 ```
 
-- Setiap versi anotasi diberi nama tanggal di nama folder unduhan, contoh `dataset-2026-10-10`, dan versi lama tidak pernah ditimpa.
+- Setiap versi anotasi diberi nama tanggal di nama folder unduhan, contoh `dataset-2026-12-03`, dan versi lama tidak pernah ditimpa.
 
 ### Keterbatasan
 
-- Sebagian besar foto berasal dari Eropa, sehingga bentuk ramp, pintu, dan toilet bisa berbeda dari kondisi di Indonesia.
-- Contoh ramp hanya 129 foto dan banyak di antaranya memperlihatkan ramp kecil di kejauhan, sehingga kelas ini paling sulit dikenali.
+- Sebagian besar foto berasal dari Eropa, sehingga bentuk ramp, pintu, dan toilet bisa berbeda dari kondisi di Indonesia. Foto pintu masuk tambahan memuat sebagian foto Indonesia, tetapi jumlahnya masih kecil.
+- Label foto pintu masuk dari Wikimedia Commons hanya dinilai satu kali tanpa pemeriksaan kedua, sehingga sebagian label bisa keliru. Label set uji diperiksa ulang.
 - Contoh toilet aksesibel hanya 60 foto.
 - Beberapa foto Zenodo bisa berasal dari tempat yang sama dengan sudut yang berbeda jauh, sehingga tidak terdeteksi sebagai foto yang hampir identik.
 
@@ -125,10 +131,10 @@ Model pralatih diunduh dari Hugging Face Hub saat image Docker dibangun. Bobot k
 cd ai-service
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r pelatihan/requirements.txt
-python -m pelatihan.latih_kepala ../../aksesin-dataset/dataset-2026-10-10
+python -m pelatihan.latih_kepala ../../aksesin-dataset/dataset-2026-12-03 --versi aksesin-gabungan-v2 --folder-uji ../../aksesin-dataset/uji-2026-12-03
 ```
 
-Skrip mengekstrak fitur setiap foto dan menyimpannya di subfolder `fitur`, supaya pelatihan ulang tidak perlu mengekstrak lagi. Setelah itu skrip menjalankan validasi silang lima lipatan, lalu melatih kepala akhir dengan seluruh data. Hasilnya ditulis ke `app/detektor/bobot_kepala.json` dan `pelatihan/metrik.json`. Ekstraksi fitur 1.536 foto memakan waktu sekitar 1,5 jam di CPU laptop.
+Skrip mengekstrak fitur setiap foto dan menyimpannya di subfolder `fitur`, supaya pelatihan ulang tidak perlu mengekstrak lagi. Setelah itu skrip menjalankan validasi silang lima lipatan, lalu melatih kepala akhir dengan seluruh data. Hasilnya ditulis ke `app/detektor/bobot_kepala.json` dan `pelatihan/metrik.json`. Jika `--folder-uji` diisi, kepala akhir juga dinilai pada set uji dan hasilnya ikut disimpan di `metrik.json`. Ekstraksi fitur 1.536 foto memakan waktu sekitar 1,5 jam di CPU laptop.
 
 Penamaan versi model: `aksesin-gabungan-v<nomor>`. Nilai ini dikirim di field `versiModel` dan tersimpan di `ai_detections.versi_model`, sehingga setiap hasil deteksi dapat ditelusuri ke versi kepala klasifikasi yang menghasilkannya.
 
@@ -137,6 +143,9 @@ Setiap putaran pelatihan dicatat di tabel berikut:
 | Versi | Tanggal | Versi dataset | Perubahan | AUC `ramp` | AUC `tangga` | AUC `pintu` | AUC `toilet_aksesibel` |
 |---|---|---|---|---|---|---|---|
 | `aksesin-gabungan-v1` | 12 Okt 2026 | `dataset-2026-10-10` | Versi pertama | 0,82 | 0,95 | 0,98 | 0,98 |
+| `aksesin-gabungan-v2` | 3 Des 2026 | `dataset-2026-12-03` | Tambahan 354 foto pintu masuk, kepala bagian hanya memakai foto berkotak | 0,91 | 0,94 | 0,98 | 0,98 |
+
+AUC di tabel ini dihitung dengan validasi silang pada dataset versi masing-masing, sehingga tidak dapat dibandingkan langsung antarversi. Perbandingan antarversi memakai [set uji foto pintu masuk](#set-uji-foto-pintu-masuk).
 
 ## Evaluasi
 
@@ -158,6 +167,35 @@ Cara membaca hasil:
 - `pintu` dan `tangga` dapat diandalkan, baik untuk mendukung maupun membantah laporan.
 - Presisi `toilet_aksesibel` terlihat rendah karena data uji berisi 24 foto tanpa toilet aksesibel untuk setiap satu foto yang berisi. Pada laporan sungguhan, foto toilet biasanya memang memotret toilet, sehingga perbandingannya jauh lebih seimbang. Recall-nya tinggi, sehingga toilet aksesibel jarang terlewat.
 - `ramp` adalah kelas terlemah. Ramp di foto pintu masuk sering kecil, jauh, atau warnanya menyatu dengan lantai. Karena itu, keyakinan rendah untuk `ramp` tidak dipakai untuk membantah laporan pengguna.
+
+### Hasil `aksesin-gabungan-v2`
+
+| Kelas | Foto | Berisi objek | AUC | Presisi pada 0,6 | Recall pada 0,6 | Presisi pada 0,7 | Recall pada 0,7 |
+|---|---|---|---|---|---|---|---|
+| `ramp` | 1.074 | 327 | 0,91 | 0,80 | 0,77 | 0,84 | 0,71 |
+| `tangga` | 1.672 | 965 | 0,94 | 0,91 | 0,82 | 0,93 | 0,76 |
+| `pintu` | 843 | 511 | 0,98 | 0,97 | 0,93 | 0,97 | 0,89 |
+| `toilet_aksesibel` | 1.446 | 60 | 0,98 | 0,62 | 0,93 | 0,71 | 0,92 |
+
+Pada 1.536 foto dataset lama saja, AUC v2 sama dengan v1 untuk keempat kelas, sehingga tambahan data tidak menurunkan kemampuan sebelumnya.
+
+### Set uji foto pintu masuk
+
+Dataset latih sebagian besar berisi foto dari dekat, sedangkan laporan pengguna umumnya memotret pintu masuk gedung, sering dari kejauhan. Karena itu disusun set uji terpisah berisi 122 foto pintu masuk bangunan dari Wikimedia Commons, sebagian dari Indonesia dan Asia. Labelnya diperiksa manual, termasuk pemeriksaan ulang untuk foto yang label `tangga`-nya paling diragukan, dan fotonya tidak pernah dipakai untuk melatih.
+
+| Kelas | Foto | Berisi objek | AUC v1 | AUC v2 | Presisi / recall v1 pada 0,6 | Presisi / recall v2 pada 0,6 |
+|---|---|---|---|---|---|---|
+| `ramp` | 111 | 65 | 0,86 | 0,95 | 0,76 / 0,86 | 0,89 / 0,78 |
+| `tangga` | 110 | 70 | 0,75 | 0,81 | 0,76 / 0,77 | 0,83 / 0,76 |
+| `pintu` | 117 | 99 | 0,85 | 0,89 | 0,98 / 0,62 | 0,99 / 0,74 |
+
+Cara membaca hasil:
+
+- AUC validasi silang v1 terlalu optimis untuk foto pintu masuk. `tangga` turun dari 0,95 menjadi 0,75, karena undakan rendah di kejauhan sering terlewat dan pegangan ramp sering dikira tangga.
+- v2 lebih baik di ketiga kelas. Untuk `ramp`, presisi naik dan recall sedikit turun, artinya v2 lebih jarang salah menyatakan ramp ada.
+- Set uji masih kecil, sehingga selisih AUC di bawah sekitar 0,05 belum dapat dianggap berarti.
+
+Penilaian per potongan foto juga dicoba, yaitu foto dibagi menjadi lima potongan yang diperbesar lalu nilai tertingginya diambil. AUC berubah kurang dari 0,03 dengan waktu deteksi lima kali lebih lama, sehingga cara ini tidak dipakai.
 
 ### Pembanding tanpa kepala klasifikasi
 
@@ -234,8 +272,10 @@ Karena replika minimum diatur 0 untuk menghemat kredit, layanan yang lama tidak 
 
 ## Pengembangan berikutnya
 
-- Menambah contoh ramp, misalnya dari [RampNet](https://huggingface.co/datasets/projectsidewalk/rampnet-dataset) (lisensi MIT) atau dari foto laporan pengguna yang sudah diverifikasi, lalu melatih ulang kepala klasifikasi.
-- Menambah foto dari Indonesia supaya bentuk fasilitas setempat ikut terwakili.
+- Memperbesar set uji foto pintu masuk supaya perbedaan antarversi dapat dinilai lebih pasti.
+- Menambah foto pintu masuk dari Indonesia, misalnya dari foto laporan pengguna yang sudah diverifikasi atau foto jalanan berlisensi terbuka, dengan memilih foto yang paling meragukan bagi model untuk dilabeli lebih dulu.
+- Memeriksa ulang label foto pintu masuk di data latih.
+- Mencoba DINOv2-large sebagai pengekstrak fitur global.
 
 ## Kriteria penerimaan
 

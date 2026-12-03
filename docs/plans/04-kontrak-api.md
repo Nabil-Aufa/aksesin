@@ -452,7 +452,7 @@ Base URL diambil dari `AI_SERVICE_URL`. Hanya dipanggil oleh server aplikasi web
 Tanpa autentikasi. Dipakai hosting layanan AI untuk health check.
 
 ```json
-{ "status": "ok", "mode": "gabungan", "versiModel": "aksesin-gabungan-v1" }
+{ "status": "ok", "mode": "gabungan", "versiModel": "aksesin-gabungan-v2" }
 ```
 
 `mode` berisi nilai `MODE_DETEKSI` yang sedang aktif, yaitu `sementara` atau `gabungan`. Nilai `sementara` berarti layanan berjalan tetapi belum memiliki detektor sungguhan, sehingga `deteksi` selalu kosong.
@@ -473,7 +473,7 @@ Respons 200:
 
 ```json
 {
-  "versiModel": "aksesin-gabungan-v1",
+  "versiModel": "aksesin-gabungan-v2",
   "lebarFoto": 1920,
   "tinggiFoto": 1080,
   "deteksi": [

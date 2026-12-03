@@ -82,7 +82,7 @@ Contoh 5 dan 6 menunjukkan bahwa `aksesin-gabungan-v1` masih keliru pada ramp ya
 - Model siap pakai cukup baik untuk objek yang bentuknya jelas, seperti pintu (OWL-ViT) dan toilet (CLIP), tetapi gagal untuk ramp dan tangga. Bentuk keduanya sangat beragam dan sulit digambarkan dengan satu kalimat.
 - Biaya tambahannya kecil. Waktu per foto setara OWL-ViT, memori naik menjadi sekitar 1,5 GB, dan pelatihan ulang cukup dilakukan di laptop tanpa GPU.
 
-**Keputusan:** produksi memakai `MODE_DETEKSI=gabungan` dengan `aksesin-gabungan-v1`. Keputusan ini dicatat di [README dokumen](README.md#catatan-keputusan).
+**Keputusan:** produksi memakai `MODE_DETEKSI=gabungan`. Versi kepala klasifikasi yang dipakai sejak 3 Desember 2026 adalah `aksesin-gabungan-v2`, yang dibandingkan dengan v1 di [Pipeline AI](08-pipeline-ai.md#set-uji-foto-pintu-masuk). Keputusan ini dicatat di [README dokumen](README.md#catatan-keputusan).
 
 ## Reproduksi
 

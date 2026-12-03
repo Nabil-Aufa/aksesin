@@ -1,108 +1,108 @@
 {
-  "versi_model": "aksesin-gabungan-v1",
+  "versi_model": "aksesin-gabungan-v2",
   "kelas": {
     "ramp": {
-      "jumlah_foto": 754,
-      "berisi_objek": 129,
-      "auc": 0.8196,
+      "jumlah_foto": 1074,
+      "berisi_objek": 327,
+      "auc": 0.9075,
       "ambang_0.5": {
-        "presisi": 0.3608,
-        "recall": 0.7132,
+        "presisi": 0.7162,
+        "recall": 0.8104,
         "matriks": {
-          "tp": 92,
-          "fp": 163,
-          "fn": 37,
-          "tn": 462
+          "tp": 265,
+          "fp": 105,
+          "fn": 62,
+          "tn": 642
         }
       },
       "ambang_0.6": {
-        "presisi": 0.4746,
-        "recall": 0.6512,
+        "presisi": 0.7975,
+        "recall": 0.7706,
         "matriks": {
-          "tp": 84,
-          "fp": 93,
-          "fn": 45,
-          "tn": 532
+          "tp": 252,
+          "fp": 64,
+          "fn": 75,
+          "tn": 683
         }
       },
       "ambang_0.7": {
-        "presisi": 0.5963,
-        "recall": 0.5039,
+        "presisi": 0.8381,
+        "recall": 0.7125,
         "matriks": {
-          "tp": 65,
-          "fp": 44,
-          "fn": 64,
-          "tn": 581
+          "tp": 233,
+          "fp": 45,
+          "fn": 94,
+          "tn": 702
         }
       }
     },
     "tangga": {
-      "jumlah_foto": 1381,
-      "berisi_objek": 781,
-      "auc": 0.9503,
+      "jumlah_foto": 1672,
+      "berisi_objek": 965,
+      "auc": 0.9385,
       "ambang_0.5": {
-        "presisi": 0.8862,
-        "recall": 0.8771,
+        "presisi": 0.8817,
+        "recall": 0.8653,
         "matriks": {
-          "tp": 685,
-          "fp": 88,
-          "fn": 96,
-          "tn": 512
+          "tp": 835,
+          "fp": 112,
+          "fn": 130,
+          "tn": 595
         }
       },
       "ambang_0.6": {
-        "presisi": 0.9156,
-        "recall": 0.8476,
+        "presisi": 0.9091,
+        "recall": 0.8187,
         "matriks": {
-          "tp": 662,
-          "fp": 61,
-          "fn": 119,
-          "tn": 539
+          "tp": 790,
+          "fp": 79,
+          "fn": 175,
+          "tn": 628
         }
       },
       "ambang_0.7": {
-        "presisi": 0.9336,
-        "recall": 0.7926,
+        "presisi": 0.9337,
+        "recall": 0.7585,
         "matriks": {
-          "tp": 619,
-          "fp": 44,
-          "fn": 162,
-          "tn": 556
+          "tp": 732,
+          "fp": 52,
+          "fn": 233,
+          "tn": 655
         }
       }
     },
     "pintu": {
-      "jumlah_foto": 569,
-      "berisi_objek": 329,
-      "auc": 0.9813,
+      "jumlah_foto": 843,
+      "berisi_objek": 511,
+      "auc": 0.9788,
       "ambang_0.5": {
-        "presisi": 0.963,
-        "recall": 0.9483,
+        "presisi": 0.955,
+        "recall": 0.955,
         "matriks": {
-          "tp": 312,
-          "fp": 12,
-          "fn": 17,
-          "tn": 228
+          "tp": 488,
+          "fp": 23,
+          "fn": 23,
+          "tn": 309
         }
       },
       "ambang_0.6": {
-        "presisi": 0.9654,
-        "recall": 0.9331,
+        "presisi": 0.9674,
+        "recall": 0.9295,
         "matriks": {
-          "tp": 307,
-          "fp": 11,
-          "fn": 22,
-          "tn": 229
+          "tp": 475,
+          "fp": 16,
+          "fn": 36,
+          "tn": 316
         }
       },
       "ambang_0.7": {
-        "presisi": 0.9674,
-        "recall": 0.9027,
+        "presisi": 0.9701,
+        "recall": 0.8904,
         "matriks": {
-          "tp": 297,
-          "fp": 10,
-          "fn": 32,
-          "tn": 230
+          "tp": 455,
+          "fp": 14,
+          "fn": 56,
+          "tn": 318
         }
       }
     },
@@ -138,6 +138,113 @@
           "fp": 23,
           "fn": 5,
           "tn": 1363
+        }
+      }
+    }
+  },
+  "uji": {
+    "ramp": {
+      "jumlah_foto": 111,
+      "berisi_objek": 65,
+      "auc": 0.9467,
+      "ambang_0.5": {
+        "presisi": 0.8906,
+        "recall": 0.8769,
+        "matriks": {
+          "tp": 57,
+          "fp": 7,
+          "fn": 8,
+          "tn": 39
+        }
+      },
+      "ambang_0.6": {
+        "presisi": 0.8947,
+        "recall": 0.7846,
+        "matriks": {
+          "tp": 51,
+          "fp": 6,
+          "fn": 14,
+          "tn": 40
+        }
+      },
+      "ambang_0.7": {
+        "presisi": 0.98,
+        "recall": 0.7538,
+        "matriks": {
+          "tp": 49,
+          "fp": 1,
+          "fn": 16,
+          "tn": 45
+        }
+      }
+    },
+    "tangga": {
+      "jumlah_foto": 110,
+      "berisi_objek": 70,
+      "auc": 0.8143,
+      "ambang_0.5": {
+        "presisi": 0.7973,
+        "recall": 0.8429,
+        "matriks": {
+          "tp": 59,
+          "fp": 15,
+          "fn": 11,
+          "tn": 25
+        }
+      },
+      "ambang_0.6": {
+        "presisi": 0.8281,
+        "recall": 0.7571,
+        "matriks": {
+          "tp": 53,
+          "fp": 11,
+          "fn": 17,
+          "tn": 29
+        }
+      },
+      "ambang_0.7": {
+        "presisi": 0.8679,
+        "recall": 0.6571,
+        "matriks": {
+          "tp": 46,
+          "fp": 7,
+          "fn": 24,
+          "tn": 33
+        }
+      }
+    },
+    "pintu": {
+      "jumlah_foto": 117,
+      "berisi_objek": 99,
+      "auc": 0.8942,
+      "ambang_0.5": {
+        "presisi": 0.9867,
+        "recall": 0.7475,
+        "matriks": {
+          "tp": 74,
+          "fp": 1,
+          "fn": 25,
+          "tn": 17
+        }
+      },
+      "ambang_0.6": {
+        "presisi": 0.9865,
+        "recall": 0.7374,
+        "matriks": {
+          "tp": 73,
+          "fp": 1,
+          "fn": 26,
+          "tn": 17
+        }
+      },
+      "ambang_0.7": {
+        "presisi": 0.9855,
+        "recall": 0.6869,
+        "matriks": {
+          "tp": 68,
+          "fp": 1,
+          "fn": 31,
+          "tn": 17
         }
       }
     }
