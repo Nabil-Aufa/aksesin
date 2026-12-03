@@ -14,18 +14,20 @@ export function jarakMeter(a: Koordinat, b: Koordinat) {
   return 2 * JARI_JARI_BUMI_METER * Math.asin(Math.sqrt(h));
 }
 
-// Endpoint dari #18 belum ada. Halaman menampilkan keterangan, bukan data contoh.
-export class TerdekatBelumTersedia extends Error {}
+type OpsiTerdekat = { radius?: number; urutkan?: "jarak" | "skor"; signal?: AbortSignal };
 
 export async function tempatTerdekat(
   lokasi: Koordinat,
   jumlah: number,
-  signal?: AbortSignal,
+  { radius = 1000, urutkan = "jarak", signal }: OpsiTerdekat = {},
 ): Promise<RingkasanTempat[]> {
-  const parameter = new URLSearchParams({ lat: String(lokasi.lat), lon: String(lokasi.lon) });
+  const parameter = new URLSearchParams({
+    lat: String(lokasi.lat),
+    lon: String(lokasi.lon),
+    radius: String(radius),
+    urutkan,
+  });
   const respons = await fetch(`/api/tempat/terdekat?${parameter}`, { signal });
-
-  if (respons.status === 404) throw new TerdekatBelumTersedia();
   if (!respons.ok) throw new Error(`Gagal memuat tempat terdekat (${respons.status})`);
 
   const isi: { hasil: RingkasanTempat[] } = await respons.json();

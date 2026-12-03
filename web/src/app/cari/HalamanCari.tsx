@@ -21,8 +21,10 @@ import { cariTempat, JEDA_KETIK_MS, MINIMAL_KARAKTER } from "@/lib/tempat/cari";
 import { kunciTempat } from "@/lib/tempat/penanda";
 import type { KodeFitur, RingkasanTempat } from "@/types/tempat";
 import { PanelPeta } from "./PanelPeta";
+import { useSudahMasuk } from "@/lib/auth/sesi";
 
 type Tampilan = "daftar" | "peta";
+type Urutan = "relevansi" | "skor";
 
 const pilihanFilter: { kode: KodeFitur; label: string }[] = [
   { kode: "ramp", label: "Ramp" },
@@ -61,8 +63,15 @@ export function HalamanCari() {
   const [percobaan, setPercobaan] = useState(0);
   const [respons, setRespons] = useState<Respons | null>(null);
   const [idTerpilih, setIdTerpilih] = useState<string | null>(null);
+  const sudahMasuk = useSudahMasuk();
+  const [urutanDipilih, setUrutanDipilih] = useState<Urutan | null>(() => {
+    const nilai = parameter.get("urutkan");
+    return nilai === "skor" || nilai === "relevansi" ? nilai : null;
+  });
+  // Pengguna yang masuk melihat urutan kesesuaian lebih dulu, sesuai rancangan halaman hasil.
+  const urutan: Urutan = urutanDipilih ?? (sudahMasuk ? "skor" : "relevansi");
 
-  const kunci = `${kataKunci}|${filter.join(",")}|${luas}|${percobaan}`;
+  const kunci = `${kataKunci}|${filter.join(",")}|${luas}|${urutan}|${percobaan}`;
 
   useEffect(() => {
     const pengatur = setTimeout(() => setKataKunci(kataKunciSah(teks)), JEDA_KETIK_MS);
@@ -74,21 +83,24 @@ export function HalamanCari() {
     if (kataKunci) url.set("q", kataKunci);
     if (filter.length > 0) url.set("kategori", filter.join(","));
     if (tampilan === "peta") url.set("tampilan", "peta");
+    if (urutanDipilih) url.set("urutkan", urutanDipilih);
     const query = url.toString();
     router.replace(query ? `/cari?${query}` : "/cari", { scroll: false });
-  }, [kataKunci, filter, tampilan, router]);
+  }, [kataKunci, filter, tampilan, urutanDipilih, router]);
 
   useEffect(() => {
     if (!kataKunci) return;
+    // Tunggu status sesi supaya pengguna yang masuk tidak memicu dua pencarian berturut-turut.
+    if (sudahMasuk === null && !urutanDipilih) return;
     const pembatal = new AbortController();
-    cariTempat({ kataKunci, kategori: filter, hanyaLokal: !luas, signal: pembatal.signal })
+    cariTempat({ kataKunci, kategori: filter, hanyaLokal: !luas, urutkan: urutan, signal: pembatal.signal })
       .then((hasil) => setRespons({ kunci, jenis: "hasil", hasil }))
       .catch((galat: unknown) => {
         if (galat instanceof DOMException && galat.name === "AbortError") return;
         setRespons({ kunci, jenis: "galat" });
       });
     return () => pembatal.abort();
-  }, [kataKunci, filter, luas, kunci]);
+  }, [kataKunci, filter, luas, urutan, urutanDipilih, sudahMasuk, kunci]);
 
   const memuat = Boolean(kataKunci) && respons?.kunci !== kunci;
   const hasil = !memuat && respons?.jenis === "hasil" ? respons.hasil : [];
@@ -152,7 +164,10 @@ export function HalamanCari() {
               {kataKunci ? `Hasil untuk “${kataKunci}”` : "Cari tempat"}
             </h1>
             {kataKunci && !memuat && !galat && (
-              <p className="text-isi text-teks-sekunder">{hasil.length} tempat ditemukan</p>
+              <p className="text-isi text-teks-sekunder">
+                {hasil.length} tempat ditemukan
+                {urutan === "skor" && hasil.some((t) => t.kesesuaian) ? " · diurutkan menurut kesesuaian" : ""}
+              </p>
             )}
           </div>
           <p role="status" className="sr-only">
@@ -198,6 +213,23 @@ export function HalamanCari() {
               })}
             </ul>
           </div>
+
+          {sudahMasuk === true && (
+            <div className="flex items-center gap-3">
+              <label htmlFor="pilihan-urutan" className="text-kecil font-bold text-tinta">
+                Urutkan
+              </label>
+              <select
+                id="pilihan-urutan"
+                value={urutan}
+                onChange={(e) => setUrutanDipilih(e.target.value as Urutan)}
+                className="min-h-11 rounded-kontrol border border-garis-kontrol bg-latar px-3 text-kecil text-tinta"
+              >
+                <option value="skor">Paling sesuai untukmu</option>
+                <option value="relevansi">Nama paling cocok</option>
+              </select>
+            </div>
+          )}
 
           <div className={tampilan === "peta" ? "hidden lg:block" : ""}>
             {!kataKunci ? (
