@@ -271,8 +271,8 @@ Kasus uji penurunan karena umur, dengan `nilai_confidence` 0,80:
 
 ### #30 Mengimplementasikan perhitungan Accessibility Confidence
 
-- [ ] Fungsi `sinkronkan_place_feature` dan seluruh trigger di [Skema Basis Data](03-skema-basis-data.md#fungsi-dan-trigger) tersimpan sebagai migrasi.
-- [ ] Kasus uji C1 sampai C7 dan keempat kasus umur diuji terhadap basis data dan seluruhnya lulus.
-- [ ] Laporan yang ditolak moderator tidak lagi memengaruhi status maupun confidence.
-- [ ] Aturan kecocokan deteksi AI mengubah `status_moderasi` sesuai tabel, dan tidak mengubah laporan yang sudah `disetujui` atau `ditolak`.
-- [ ] Menambah verifikasi pada laporan yang bukan laporan acuan dapat mengganti laporan acuan jika skornya menjadi lebih tinggi.
+- [x] Fungsi `sinkronkan_place_feature` dan seluruh trigger di [Skema Basis Data](03-skema-basis-data.md#fungsi-dan-trigger) tersimpan sebagai migrasi.
+- [x] Kasus uji C1 sampai C7 dan keempat kasus umur diuji terhadap basis data dan seluruhnya lulus.
+- [x] Laporan yang ditolak moderator tidak lagi memengaruhi status maupun confidence.
+- [x] Aturan kecocokan deteksi AI mengubah `status_moderasi` sesuai tabel, dan tidak mengubah laporan yang sudah `disetujui` atau `ditolak`.
+- [x] Menambah verifikasi pada laporan yang bukan laporan acuan dapat mengganti laporan acuan jika skornya menjadi lebih tinggi.
