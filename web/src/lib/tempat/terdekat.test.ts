@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { jarakMeter, tempatTerdekat, terdekatDataContoh } from "./terdekat";
+import { jarakMeter, tempatTerdekat, TerdekatBelumTersedia } from "./terdekat";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -17,25 +17,14 @@ describe("jarakMeter", () => {
   });
 });
 
-describe("terdekatDataContoh", () => {
-  test("mengurutkan dari yang terdekat dan membatasi jumlah", () => {
-    const hasil = terdekatDataContoh({ lat: -7.7713, lon: 110.3775 }, 3);
-    expect(hasil).toHaveLength(3);
-    expect(hasil[0].nama).toBe("Perpustakaan UGM");
-    expect(hasil[0].jarakMeter).toBe(0);
-    const jarak = hasil.map((t) => t.jarakMeter ?? 0);
-    expect([...jarak].sort((a, b) => a - b)).toEqual(jarak);
-  });
-
-  test("hanya berisi tempat yang sudah diimpor", () => {
-    expect(terdekatDataContoh(null, 20).every((t) => t.sudahDiimpor)).toBe(true);
-  });
-});
-
 describe("tempatTerdekat", () => {
-  test("memakai data contoh selama endpoint masih 404", async () => {
+  test("endpoint yang belum ada menjadi keadaan belum tersedia, bukan data contoh", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
-    const hasil = await tempatTerdekat({ lat: -7.7713, lon: 110.3775 }, 2);
-    expect(hasil.map((t) => t.nama)).toEqual(["Perpustakaan UGM", "Perpustakaan UNY"]);
+    await expect(tempatTerdekat({ lat: -7.7713, lon: 110.3775 }, 2)).rejects.toBeInstanceOf(TerdekatBelumTersedia);
+  });
+
+  test("hasil dari endpoint dibatasi sesuai jumlah", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ hasil: [{ nama: "A" }, { nama: "B" }, { nama: "C" }] })));
+    expect(await tempatTerdekat({ lat: 0, lon: 0 }, 2)).toHaveLength(2);
   });
 });

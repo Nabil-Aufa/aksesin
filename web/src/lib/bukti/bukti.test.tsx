@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { KartuLaporan } from "@/components/bukti/KartuLaporan";
 import { GambarTempat } from "@/components/ui/GambarTempat";
-import { buktiContoh, ubahVerifikasi, ubahVerifikasiContoh } from "./ambil";
+import { ubahVerifikasi } from "./ambil";
 import { keFasilitas, keLaporanBukti } from "./server";
 import { hitungVerifikasi, tingkatKepercayaan, type LaporanBukti } from "./tipe";
 
@@ -196,17 +196,6 @@ describe("verifikasi dari browser", () => {
   test("tanpa sesi memberi alasan belum-login", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ galat: { kode: "TIDAK_TERAUTENTIKASI" } }, { status: 401 })));
     expect(await ubahVerifikasi(LAPORAN, null, "setuju")).toMatchObject({ ok: false, alasan: "belum-login" });
-  });
-
-  test("simulasi verifikasi untuk tempat contoh", () => {
-    expect(ubahVerifikasiContoh({ setuju: 3, sanggah: 0, milikSaya: null }, "setuju")).toEqual({ setuju: 4, sanggah: 0, milikSaya: "setuju" });
-    expect(ubahVerifikasiContoh({ setuju: 4, sanggah: 0, milikSaya: "setuju" }, "sanggah")).toEqual({ setuju: 3, sanggah: 1, milikSaya: "sanggah" });
-    expect(ubahVerifikasiContoh({ setuju: 3, sanggah: 1, milikSaya: "sanggah" }, "sanggah")).toEqual({ setuju: 3, sanggah: 0, milikSaya: null });
-  });
-
-  test("tempat contoh punya laporan contoh hanya untuk fasilitas yang ada datanya", () => {
-    expect(buktiContoh("contoh-perpustakaan-ugm", "ramp").length).toBeGreaterThan(0);
-    expect(buktiContoh("contoh-tidak-ada", "ramp")).toEqual([]);
   });
 });
 
