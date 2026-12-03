@@ -207,7 +207,7 @@ Pengujian langsung bersama pengguna kursi roda diganti dengan pengujian berbasis
 - [ ] Minimal 3 persona pengguna kursi roda dengan kebutuhan berbeda, disusun dari kebutuhan nyata, misalnya batas undakan, lebar pintu, dan kebutuhan toilet aksesibel.
 - [ ] Minimal 3 penguji, masing-masing menjalankan skenario demo MVP di aplikasi produksi dengan profil kebutuhan sesuai satu persona.
 - [ ] Untuk setiap tempat yang dinilai, penguji membandingkan kategori kesesuaian dari aplikasi dengan penilaian manual berdasarkan data dan foto tempat tersebut.
-- [ ] Setiap halaman pada skenario demo diperiksa dengan evaluasi heuristik memakai daftar cek aksesibilitas di [Panduan Antarmuka](07-panduan-antarmuka.md).
+- [ ] Setiap halaman pada skenario demo diperiksa dengan evaluasi heuristik memakai daftar cek aksesibilitas di [Panduan Antarmuka](07-panduan-antarmuka.md#daftar-cek-aksesibilitas).
 - [ ] Hasil dicatat dalam dokumen temuan berisi tingkat kecocokan penilaian, kendala penggunaan, usulan perubahan bobot atau ambang di algoritma penilaian, dan keterbatasan bahwa penguji bukan pengguna kursi roda.
 
 ### #35 Melakukan deployment final dan menyusun dokumentasi
