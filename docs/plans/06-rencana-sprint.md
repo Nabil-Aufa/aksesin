@@ -77,8 +77,8 @@ Tugas project manager di Sprint 0, tanpa issue:
 | Issue | Judul | Pemilik | Prioritas | Bergantung pada | Acuan |
 |---|---|---|---|---|---|
 | #12 | Menyiapkan deployment otomatis frontend dan layanan AI | Nayla | Inti | #38, #39 | [01](01-arsitektur.md) |
-| #13 | Mengimplementasikan pendaftaran, login, dan logout | Gilbert | Inti | #38, #11 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
-| #15 | Menerapkan pembedaan hak akses antar peran | Gilbert | Inti | #11 | [03](03-skema-basis-data.md) |
+| #13 | Mengimplementasikan pendaftaran, login, dan logout | Nayla (dialihkan dari Gilbert) | Inti | #38, #11 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
+| #15 | Menerapkan pembedaan hak akses antar peran | Nayla (dialihkan dari Gilbert) | Inti | #11 | [03](03-skema-basis-data.md) |
 | #16 | Mengintegrasikan sumber data tempat dari OpenStreetMap | Gilbert | Inti | #38, #11 | [04](04-kontrak-api.md) |
 | #14 | Membuat formulir profil kebutuhan aksesibilitas | Nayla | Inti | #13 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
 | #17 | Membangun halaman pencarian beserta peta interaktif | Nayla | Inti | #8. Kontrak #16 cukup untuk mulai | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
@@ -93,10 +93,10 @@ Tugas project manager di Sprint 0, tanpa issue:
 | #30 | Mengimplementasikan perhitungan Accessibility Confidence | Gilbert | Inti | #11 | [05](05-algoritma-penilaian.md) |
 | #29 | Merumuskan dan mengimplementasikan algoritma skor kesesuaian | Gilbert | Inti | #14 | [05](05-algoritma-penilaian.md) |
 | #27 | Mengintegrasikan hasil deteksi ke alur unggah foto | Gilbert, berpasangan dengan Nabil | Inti | #40, #20 | [04](04-kontrak-api.md) |
-| #21 | Mengimplementasikan verifikasi setuju dan sanggah | Gilbert | Inti | #20, #30 | [04](04-kontrak-api.md) |
+| #21 | Mengimplementasikan verifikasi setuju dan sanggah | Nayla (dialihkan dari Gilbert) | Inti | #20, #30 | [04](04-kontrak-api.md) |
 | #31 | Menampilkan rincian penilaian pada antarmuka | Nayla | Inti | Kontrak #29 cukup untuk mulai | [05](05-algoritma-penilaian.md), [07](07-panduan-antarmuka.md) |
 | #41 | Menyiapkan data tempat awal untuk demo | Nabil | Geser | #16 | Bawah |
-| #18 | Menambahkan pencarian berbasis lokasi, penyaringan, dan pengurutan | Gilbert | Geser | #16, #29 | [04](04-kontrak-api.md) |
+| #18 | Menambahkan pencarian berbasis lokasi, penyaringan, dan pengurutan | Nayla (dialihkan dari Gilbert) | Geser | #16, #29 | [04](04-kontrak-api.md) |
 | #22 | Membangun halaman riwayat kontribusi pengguna | Nayla | Geser | #20, #21 | [04](04-kontrak-api.md), [07](07-panduan-antarmuka.md) |
 
 ### Catatan beban Sprint 1
@@ -133,11 +133,11 @@ Sprint 1 dinyatakan berhasil jika skenario berikut berjalan mulus di URL produks
 | #25 | Melatih model deteksi menggunakan transfer learning | Nabil | Inti | #24 | [08](08-pipeline-ai.md) |
 | #26 | Membungkus model ke dalam layanan FastAPI | Nabil | Inti | #25, #39 | [04](04-kontrak-api.md), [08](08-pipeline-ai.md) |
 | #28 | Membandingkan akurasi model siap pakai dengan model hasil transfer learning | Nabil | Inti | #25, #40 | [08](08-pipeline-ai.md) |
-| #23 | Membangun halaman moderasi untuk laporan bermasalah | Gilbert | Inti | #21, #27 | [04](04-kontrak-api.md) |
+| #23 | Membangun halaman moderasi untuk laporan bermasalah | Nayla (dialihkan dari Gilbert) | Inti | #21, #27 | [04](04-kontrak-api.md) |
 | #32 | Menulis pengujian unit dan pengujian integrasi | Gilbert | Inti | - | Bawah |
 | #33 | Melakukan audit aksesibilitas antarmuka | Nayla | Inti | #17, #19, #20 | [07](07-panduan-antarmuka.md) |
-| #34 | Melakukan pengujian bersama pengguna kursi roda | Nabil | Inti | Skenario demo MVP | Bawah |
-| #18 | Menambahkan pencarian berbasis lokasi, penyaringan, dan pengurutan | Gilbert | Inti jika tergeser dari Sprint 1 | #16, #29 | [04](04-kontrak-api.md) |
+| #34 | Melakukan pengujian berbasis persona pengguna kursi roda | Nabil | Inti | Skenario demo MVP | Bawah |
+| #18 | Menambahkan pencarian berbasis lokasi, penyaringan, dan pengurutan | Nayla (dialihkan dari Gilbert) | Inti jika tergeser dari Sprint 1 | #16, #29 | [04](04-kontrak-api.md) |
 | #22 | Membangun halaman riwayat kontribusi pengguna | Nayla | Inti jika tergeser dari Sprint 1 | #20, #21 | [04](04-kontrak-api.md) |
 
 ## Sprint 3: Penyelesaian
@@ -188,7 +188,7 @@ Tidak ada pekerjaan terjadwal. Repositori hanya menerima perbaikan untuk bug yan
 ### #41 Menyiapkan data tempat awal untuk demo
 
 - [ ] Minimal 15 tempat di lingkungan kampus UGM diimpor lewat `POST /api/tempat/impor`.
-- [ ] Minimal 5 tempat memiliki laporan untuk setiap fasilitas yang bisa diamati langsung, lengkap dengan foto yang diambil sendiri di lokasi.
+- [ ] Minimal 5 tempat memiliki laporan untuk setiap fasilitas yang bisa diamati, lengkap dengan foto berlisensi terbuka (misalnya Wikimedia Commons atau Mapillary) atau foto sendiri. Sumber dan lisensi setiap foto dicatat.
 - [ ] Tidak ada data dengan penanda `[UJI]` yang tersisa di produksi.
 - [ ] Daftar tempat demo beserta alasannya dicatat di deskripsi pull request atau komentar issue.
 
@@ -200,13 +200,15 @@ Tidak ada pekerjaan terjadwal. Repositori hanya menerima perbaikan untuk bug yan
 - [ ] Layanan AI memiliki pengujian untuk kedua mode detektor dengan pengekstrak fitur tiruan, tanpa memuat model sungguhan.
 - [ ] Seluruh pengujian berjalan di CI.
 
-### #34 Melakukan pengujian bersama pengguna kursi roda
+### #34 Melakukan pengujian berbasis persona pengguna kursi roda
 
-- [ ] Minimal 3 peserta pengguna kursi roda, atau pendamping jika peserta langsung tidak memungkinkan.
-- [ ] Setiap peserta menjalankan skenario demo MVP dengan profil kebutuhan miliknya sendiri.
-- [ ] Untuk setiap tempat yang dinilai, peserta menyatakan apakah kategori kesesuaian dari aplikasi sesuai dengan penilaian pribadinya.
-- [ ] Hasil dicatat dalam dokumen temuan berisi tingkat kecocokan penilaian, kendala penggunaan, dan usulan perubahan bobot atau ambang di algoritma penilaian.
-- [ ] Persetujuan peserta untuk dicatat diperoleh sebelum sesi, dan tidak ada data pribadi peserta yang disimpan di repositori.
+Pengujian langsung bersama pengguna kursi roda diganti dengan pengujian berbasis persona dan evaluasi heuristik. Alasannya dicatat di [Catatan keputusan](README.md#catatan-keputusan).
+
+- [ ] Minimal 3 persona pengguna kursi roda dengan kebutuhan berbeda, disusun dari kebutuhan nyata, misalnya batas undakan, lebar pintu, dan kebutuhan toilet aksesibel.
+- [ ] Minimal 3 penguji, masing-masing menjalankan skenario demo MVP di aplikasi produksi dengan profil kebutuhan sesuai satu persona.
+- [ ] Untuk setiap tempat yang dinilai, penguji membandingkan kategori kesesuaian dari aplikasi dengan penilaian manual berdasarkan data dan foto tempat tersebut.
+- [ ] Setiap halaman pada skenario demo diperiksa dengan evaluasi heuristik memakai daftar cek aksesibilitas di [Panduan Antarmuka](07-panduan-antarmuka.md).
+- [ ] Hasil dicatat dalam dokumen temuan berisi tingkat kecocokan penilaian, kendala penggunaan, usulan perubahan bobot atau ambang di algoritma penilaian, dan keterbatasan bahwa penguji bukan pengguna kursi roda.
 
 ### #35 Melakukan deployment final dan menyusun dokumentasi
 
