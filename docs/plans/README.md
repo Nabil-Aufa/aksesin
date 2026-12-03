@@ -51,3 +51,5 @@ Keputusan berikut sudah disepakati. Perubahan terhadap salah satunya harus dibah
 | 17 Sep 2026 | Komentar kode hanya untuk hal yang tidak dapat dijelaskan lewat nama | Kode harus terbaca dari penamaan |
 | 10 Okt 2026 | Dataset AI disusun dari tiga dataset publik berlisensi terbuka, tanpa foto sendiri | Pengumpulan dan pelabelan foto sendiri terlalu lama untuk jadwal proyek |
 | 10 Okt 2026 | Persetujuan review tidak lagi wajib, pull request digabung setelah CI hijau | Mempercepat alur kerja tim, pemeriksaan menyeluruh dilakukan lewat smoke test menjelang rilis |
+| 3 Des 2026 | Pengujian #34 memakai persona dan evaluasi heuristik, bukan sesi langsung bersama pengguna kursi roda | Peserta tidak berhasil didapat dan tenggat proyek sudah dekat |
+| 3 Des 2026 | Foto laporan data demo #41 boleh memakai foto berlisensi terbuka dengan sumber dicatat | Tenggat proyek sudah dekat, sejalan dengan keputusan dataset AI 10 Oktober |

@@ -136,7 +136,7 @@ Sprint 1 dinyatakan berhasil jika skenario berikut berjalan mulus di URL produks
 | #23 | Membangun halaman moderasi untuk laporan bermasalah | Nayla (dialihkan dari Gilbert) | Inti | #21, #27 | [04](04-kontrak-api.md) |
 | #32 | Menulis pengujian unit dan pengujian integrasi | Gilbert | Inti | - | Bawah |
 | #33 | Melakukan audit aksesibilitas antarmuka | Nayla | Inti | #17, #19, #20 | [07](07-panduan-antarmuka.md) |
-| #34 | Melakukan pengujian bersama pengguna kursi roda | Nabil | Inti | Skenario demo MVP | Bawah |
+| #34 | Melakukan pengujian berbasis persona pengguna kursi roda | Nabil | Inti | Skenario demo MVP | Bawah |
 | #18 | Menambahkan pencarian berbasis lokasi, penyaringan, dan pengurutan | Nayla (dialihkan dari Gilbert) | Inti jika tergeser dari Sprint 1 | #16, #29 | [04](04-kontrak-api.md) |
 | #22 | Membangun halaman riwayat kontribusi pengguna | Nayla | Inti jika tergeser dari Sprint 1 | #20, #21 | [04](04-kontrak-api.md) |
 
@@ -188,7 +188,7 @@ Tidak ada pekerjaan terjadwal. Repositori hanya menerima perbaikan untuk bug yan
 ### #41 Menyiapkan data tempat awal untuk demo
 
 - [ ] Minimal 15 tempat di lingkungan kampus UGM diimpor lewat `POST /api/tempat/impor`.
-- [ ] Minimal 5 tempat memiliki laporan untuk setiap fasilitas yang bisa diamati langsung, lengkap dengan foto yang diambil sendiri di lokasi.
+- [ ] Minimal 5 tempat memiliki laporan untuk setiap fasilitas yang bisa diamati, lengkap dengan foto berlisensi terbuka (misalnya Wikimedia Commons atau Mapillary) atau foto sendiri. Sumber dan lisensi setiap foto dicatat.
 - [ ] Tidak ada data dengan penanda `[UJI]` yang tersisa di produksi.
 - [ ] Daftar tempat demo beserta alasannya dicatat di deskripsi pull request atau komentar issue.
 
@@ -200,13 +200,15 @@ Tidak ada pekerjaan terjadwal. Repositori hanya menerima perbaikan untuk bug yan
 - [ ] Layanan AI memiliki pengujian untuk kedua mode detektor dengan detektor tiruan, tanpa memanggil vision API sungguhan.
 - [ ] Seluruh pengujian berjalan di CI.
 
-### #34 Melakukan pengujian bersama pengguna kursi roda
+### #34 Melakukan pengujian berbasis persona pengguna kursi roda
 
-- [ ] Minimal 3 peserta pengguna kursi roda, atau pendamping jika peserta langsung tidak memungkinkan.
-- [ ] Setiap peserta menjalankan skenario demo MVP dengan profil kebutuhan miliknya sendiri.
-- [ ] Untuk setiap tempat yang dinilai, peserta menyatakan apakah kategori kesesuaian dari aplikasi sesuai dengan penilaian pribadinya.
-- [ ] Hasil dicatat dalam dokumen temuan berisi tingkat kecocokan penilaian, kendala penggunaan, dan usulan perubahan bobot atau ambang di algoritma penilaian.
-- [ ] Persetujuan peserta untuk dicatat diperoleh sebelum sesi, dan tidak ada data pribadi peserta yang disimpan di repositori.
+Pengujian langsung bersama pengguna kursi roda diganti dengan pengujian berbasis persona dan evaluasi heuristik. Alasannya dicatat di [Catatan keputusan](README.md#catatan-keputusan).
+
+- [ ] Minimal 3 persona pengguna kursi roda dengan kebutuhan berbeda, disusun dari kebutuhan nyata, misalnya batas undakan, lebar pintu, dan kebutuhan toilet aksesibel.
+- [ ] Minimal 3 penguji, masing-masing menjalankan skenario demo MVP di aplikasi produksi dengan profil kebutuhan sesuai satu persona.
+- [ ] Untuk setiap tempat yang dinilai, penguji membandingkan kategori kesesuaian dari aplikasi dengan penilaian manual berdasarkan data dan foto tempat tersebut.
+- [ ] Setiap halaman pada skenario demo diperiksa dengan evaluasi heuristik memakai daftar cek aksesibilitas di [Panduan Antarmuka](07-panduan-antarmuka.md).
+- [ ] Hasil dicatat dalam dokumen temuan berisi tingkat kecocokan penilaian, kendala penggunaan, usulan perubahan bobot atau ambang di algoritma penilaian, dan keterbatasan bahwa penguji bukan pengguna kursi roda.
 
 ### #35 Melakukan deployment final dan menyusun dokumentasi
 
