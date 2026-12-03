@@ -3,6 +3,7 @@ import { KODE_FITUR } from "@/lib/laporan/skema";
 import { createClient } from "@/lib/supabase/server";
 import { cariNominatim } from "@/lib/tempat/layanan-osm";
 import { cariTempatLokal } from "@/lib/tempat/server";
+import { tambahKesesuaian, urutkanMenurutSkor } from "@/lib/penilaian/daftar";
 import { jarakMeter } from "@/lib/tempat/terdekat";
 import type { RingkasanTempat } from "@/types/tempat";
 
@@ -67,8 +68,14 @@ export async function GET(request: Request) {
     }
   }
 
+  const { data: sesi } = await supabase.auth.getClaims();
+  const idPengguna = typeof sesi?.claims?.sub === "string" ? sesi.claims.sub : null;
+  hasil = await tambahKesesuaian(supabase, idPengguna, hasil);
+
   if (urutkan === "jarak" && lokasi) {
     hasil = [...hasil].sort((a, b) => (a.jarakMeter ?? Infinity) - (b.jarakMeter ?? Infinity));
+  } else if (urutkan === "skor") {
+    hasil = urutkanMenurutSkor(hasil);
   }
   return Response.json({ hasil: hasil.slice(0, BATAS_HASIL) });
 }
