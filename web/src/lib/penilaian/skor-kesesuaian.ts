@@ -31,7 +31,7 @@ export interface ProfilPengguna {
 export interface FasilitasTempat {
   status: StatusFasilitas
   nilaiNumerik?: number | null
-  confidenceEfektif?: number
+  confidenceEfektif: number
 }
 
 export type DataFasilitasTempat = Partial<Record<KodeFitur, FasilitasTempat>>
@@ -58,6 +58,12 @@ export interface HasilPenilaian {
 
 const DEFAULT_TINGGI_UNDAKAN_MAKS = 3
 const DEFAULT_LEBAR_PINTU_MIN = 80
+
+const AMBANG_CONFIDENCE_MINIMUM = 0.25
+const BATAS_SKOR_TIDAK_SESUAI = 39
+const BATAS_KELENGKAPAN_MINIMUM = 0.5
+const BATAS_SKOR_SESUAI = 80
+const BATAS_SKOR_SEBAGIAN_SESUAI = 50
 
 const METADATA_FITUR: Record<KodeFitur, { nama: string; bobot: number }> = {
   akses_masuk: { nama: 'Akses Masuk', bobot: 3 },
@@ -93,26 +99,27 @@ export function hitungKesesuaian(
 
   for (const kode of fiturBerlaku) {
     const meta = METADATA_FITUR[kode]
-    const data = fasilitas[kode] || { status: 'tidak_diketahui', confidenceEfektif: 0.8 }
-    const confidence = data.confidenceEfektif ?? 0.8
-    const status = data.status
+    const data = fasilitas[kode]
+    const status = data?.status ?? 'tidak_diketahui'
+    const nilaiNumerik = data?.nilaiNumerik
+    const confidence = data?.confidenceEfektif ?? 0
 
     let hasil: HasilKriteria = 'tidak_diketahui'
     let kepercayaanRendah = false
 
-    if (confidence < 0.25) {
+    if (data && confidence < AMBANG_CONFIDENCE_MINIMUM) {
       hasil = 'tidak_diketahui'
       kepercayaanRendah = true
     } else if (status === 'tidak_diketahui') {
       hasil = 'tidak_diketahui'
     } else if (status === 'tidak_tersedia') {
       hasil = 'tidak_terpenuhi'
-    } else if (kode === 'akses_masuk' && data.nilaiNumerik !== undefined && data.nilaiNumerik !== null) {
-      hasil = data.nilaiNumerik <= tinggiUndakanMaks ? 'terpenuhi' : 'tidak_terpenuhi'
-    } else if (kode === 'lebar_pintu' && (data.nilaiNumerik === undefined || data.nilaiNumerik === null)) {
+    } else if (kode === 'akses_masuk' && nilaiNumerik != null) {
+      hasil = nilaiNumerik <= tinggiUndakanMaks ? 'terpenuhi' : 'tidak_terpenuhi'
+    } else if (kode === 'lebar_pintu' && nilaiNumerik == null) {
       hasil = 'tidak_diketahui'
-    } else if (kode === 'lebar_pintu' && data.nilaiNumerik !== undefined && data.nilaiNumerik !== null) {
-      hasil = data.nilaiNumerik >= lebarPintuMin ? 'terpenuhi' : 'tidak_terpenuhi'
+    } else if (kode === 'lebar_pintu' && nilaiNumerik != null) {
+      hasil = nilaiNumerik >= lebarPintuMin ? 'terpenuhi' : 'tidak_terpenuhi'
     } else if (status === 'tersedia') {
       hasil = 'terpenuhi'
     } else if (status === 'terbatas') {
@@ -124,14 +131,18 @@ export function hitungKesesuaian(
     if (kode === 'lebar_pintu') syarat = `Lebar pintu minimal ${lebarPintuMin} cm`
 
     let kondisiTempat = 'Belum diketahui'
-    if (status === 'tersedia') kondisiTempat = 'Tersedia'
-    if (status === 'terbatas') kondisiTempat = 'Terbatas'
-    if (status === 'tidak_tersedia') kondisiTempat = 'Tidak tersedia'
-    if (kode === 'akses_masuk' && data.nilaiNumerik !== undefined && data.nilaiNumerik !== null) {
-      kondisiTempat = data.nilaiNumerik === 0 ? 'Tanpa undakan' : `Undakan ${data.nilaiNumerik} cm`
-    }
-    if (kode === 'lebar_pintu' && data.nilaiNumerik !== undefined && data.nilaiNumerik !== null) {
-      kondisiTempat = `Lebar pintu ${data.nilaiNumerik} cm`
+    if (!kepercayaanRendah && hasil !== 'tidak_diketahui') {
+      if (kode === 'akses_masuk' && nilaiNumerik != null) {
+        kondisiTempat = nilaiNumerik === 0 ? 'Tanpa undakan' : `Undakan ${nilaiNumerik} cm`
+      } else if (kode === 'lebar_pintu' && nilaiNumerik != null) {
+        kondisiTempat = `Lebar pintu ${nilaiNumerik} cm`
+      } else if (status === 'tersedia') {
+        kondisiTempat = 'Tersedia'
+      } else if (status === 'terbatas') {
+        kondisiTempat = 'Terbatas'
+      } else if (status === 'tidak_tersedia') {
+        kondisiTempat = 'Tidak tersedia'
+      }
     }
 
     let nilaiNumerikHasil = 0
@@ -170,14 +181,14 @@ export function hitungKesesuaian(
 
   if (adaTidakTerpenuhi) {
     kategori = 'tidak_sesuai'
-    skorTampil = Math.min(skorBulat, 39)
-  } else if (kelengkapan < 0.5) {
+    skorTampil = Math.min(skorBulat, BATAS_SKOR_TIDAK_SESUAI)
+  } else if (kelengkapan < BATAS_KELENGKAPAN_MINIMUM) {
     kategori = 'belum_cukup_data'
     skorTampil = null
-  } else if (skorBulat >= 80 && kelengkapan === 1) {
+  } else if (skorBulat >= BATAS_SKOR_SESUAI && kelengkapan === 1) {
     kategori = 'sesuai'
     skorTampil = skorBulat
-  } else if (skorBulat >= 50) {
+  } else if (skorBulat >= BATAS_SKOR_SEBAGIAN_SESUAI) {
     kategori = 'sebagian_sesuai'
     skorTampil = skorBulat
   } else {
