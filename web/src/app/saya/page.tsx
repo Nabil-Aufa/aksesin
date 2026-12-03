@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 import { redirect } from "next/navigation";
-import { ClipboardList, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, ClipboardList, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { TombolKeluar } from "@/components/auth/TombolKeluar";
 import { HeaderDesktop } from "@/components/navigasi/HeaderDesktop";
 import { NavBawah } from "@/components/navigasi/NavBawah";
@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: PageProps<"/saya">) {
   const halaman = skemaHalaman.catch(1).parse(typeof parameter === "string" ? parameter : undefined);
 
   const [pengguna, profil, riwayat] = await Promise.all([
-    supabase.from("users").select("nama, tanggal_daftar").eq("user_id", user.id).maybeSingle(),
+    supabase.from("users").select("nama, tanggal_daftar, peran").eq("user_id", user.id).maybeSingle(),
     supabase.from("accessibility_profiles").select(KOLOM_PROFIL).eq("user_id", user.id).maybeSingle(),
     ambilRiwayat(supabase, user.id, halaman).catch(() => null),
   ]);
@@ -191,6 +191,20 @@ export default async function Page({ searchParams }: PageProps<"/saya">) {
               )}
             </section>
           </div>
+
+          {pengguna.data?.peran === "moderator" && (
+            <Link
+              href="/moderasi"
+              className="flex min-h-16 items-center gap-4 rounded-kartu border border-garis-dekoratif bg-latar p-5 hover:bg-primer-muda"
+            >
+              <ShieldCheck aria-hidden="true" className="size-6 shrink-0 text-primer" />
+              <span className="flex flex-1 flex-col">
+                <span className="text-isi font-bold text-tinta">Antrean moderasi</span>
+                <span className="text-kecil text-teks-sekunder">Tinjau laporan yang ditandai pengguna atau bertentangan dengan deteksi AI</span>
+              </span>
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-teks-sekunder" />
+            </Link>
+          )}
 
           <TombolKeluar className="self-start lg:hidden" />
         </div>
