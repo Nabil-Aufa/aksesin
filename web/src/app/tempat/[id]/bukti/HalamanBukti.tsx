@@ -11,6 +11,7 @@ import { PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { TautanTombol, Tombol } from "@/components/ui/Tombol";
 import { useSudahMasuk } from "@/lib/auth/sesi";
 import { adalahTempatContoh, ambilBukti, ubahVerifikasi, ubahVerifikasiContoh, type HasilVerifikasi } from "@/lib/bukti/ambil";
+import { kirimTanda, type HasilAksi } from "@/lib/moderasi/klien";
 import type { BuktiFasilitas, JenisVerifikasi } from "@/lib/bukti/tipe";
 import { daftarFitur, TempatTidakDitemukan, ukuranBerlabel } from "@/lib/tempat/detail";
 import type { KodeFitur } from "@/types/tempat";
@@ -50,6 +51,11 @@ export function HalamanBukti({ id, kode }: HalamanBuktiProps) {
       return { ok: true, verifikasi: ubahVerifikasiContoh(dasar, dipilih) };
     }
     return ubahVerifikasi(idLaporan, sebelumnya, dipilih);
+  }
+
+  async function tandai(idLaporan: string, alasan: string): Promise<HasilAksi<unknown>> {
+    if (adalahTempatContoh(id)) return { ok: true, data: null };
+    return kirimTanda(idLaporan, alasan);
   }
 
   const data = keadaan?.kunci === kunci && keadaan.jenis === "data" ? keadaan.data : null;
@@ -106,6 +112,7 @@ export function HalamanBukti({ id, kode }: HalamanBuktiProps) {
               sudahMasuk={sudahMasuk}
               tautanMasuk={`/masuk?kembali=${encodeURIComponent(tautanIni)}`}
               onVerifikasi={verifikasi}
+              onTandai={tandai}
             />
           )}
         </div>
@@ -121,9 +128,10 @@ type IsiBuktiProps = {
   sudahMasuk: boolean | null;
   tautanMasuk: string;
   onVerifikasi: (idLaporan: string, sebelumnya: JenisVerifikasi | null, dipilih: JenisVerifikasi) => Promise<HasilVerifikasi>;
+  onTandai: (idLaporan: string, alasan: string) => Promise<HasilAksi<unknown>>;
 };
 
-function IsiBukti({ data, kode, namaFitur, sudahMasuk, tautanMasuk, onVerifikasi }: IsiBuktiProps) {
+function IsiBukti({ data, kode, namaFitur, sudahMasuk, tautanMasuk, onVerifikasi, onTandai }: IsiBuktiProps) {
   const { tempat, fasilitas, laporan } = data;
   const tautanTempat = `/tempat/${encodeURIComponent(tempat.id)}`;
   const tautanLapor = `${tautanTempat}/lapor?fitur=${kode}`;
@@ -233,6 +241,7 @@ function IsiBukti({ data, kode, namaFitur, sudahMasuk, tautanMasuk, onVerifikasi
                   sudahMasuk={sudahMasuk}
                   tautanMasuk={tautanMasuk}
                   onVerifikasi={onVerifikasi}
+                  onTandai={onTandai}
                 />
               </li>
             ))}

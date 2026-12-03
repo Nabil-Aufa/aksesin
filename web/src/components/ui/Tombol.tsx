@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 
-type VarianTombol = "primer" | "sekunder" | "teks";
+type VarianTombol = "primer" | "sekunder" | "teks" | "bahaya";
 type UkuranTombol = "normal" | "ringkas";
 
 type TombolProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -18,6 +18,7 @@ const kelasVarian: Record<VarianTombol, string> = {
   primer: `border-primer bg-primer text-latar hover:border-primer-tua hover:bg-primer-tua ${kelasNonaktif}`,
   sekunder: `border-primer bg-latar text-primer hover:bg-primer-muda ${kelasNonaktif}`,
   teks: "border-transparent bg-transparent text-primer underline-offset-4 hover:bg-primer-muda hover:underline disabled:text-teks-sekunder",
+  bahaya: `border-bahaya bg-latar text-bahaya hover:bg-bahaya-latar ${kelasNonaktif}`,
 };
 
 const kelasUkuran: Record<UkuranTombol, string> = {
