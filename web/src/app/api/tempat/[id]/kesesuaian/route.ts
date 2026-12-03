@@ -1,106 +1,104 @@
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { adalahUuid } from '@/lib/bukti/tipe'
-import { hitungKesesuaian, type DataFasilitasTempat, type KodeFitur, type ProfilPengguna, type StatusFasilitas } from '@/lib/penilaian/skor-kesesuaian'
+import { adalahUuid } from "@/lib/bukti/tipe";
+import {
+  hitungKesesuaian,
+  type DataFasilitasTempat,
+  type KodeFitur,
+  type StatusFasilitas,
+} from "@/lib/penilaian/skor-kesesuaian";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+type BarisFitur = {
+  feature_type_id: number;
+  status: StatusFasilitas;
+  nilai_numerik: number | string | null;
+  confidence_efektif: number | string | null;
+};
 
 function galat(status: number, kode: string, pesan: string) {
-  return Response.json({ galat: { kode, pesan } }, { status })
+  return Response.json({ galat: { kode, pesan } }, { status });
 }
 
-export async function GET(
-  _request: Request,
-  { params }: RouteContext<'/api/tempat/[id]/kesesuaian'>
-) {
-  const { id } = await params
-  if (!adalahUuid(id)) {
-    return galat(404, 'TIDAK_DITEMUKAN', 'Tempat tidak ditemukan')
-  }
+export async function GET(_request: Request, { params }: RouteContext<"/api/tempat/[id]/kesesuaian">) {
+  const { id } = await params;
+  if (!adalahUuid(id)) return galat(404, "TIDAK_DITEMUKAN", "Tempat tidak ditemukan");
 
-  const supabase = await createClient()
-  const { data: sesi } = await supabase.auth.getClaims()
-  const idPengguna = typeof sesi?.claims?.sub === 'string' ? sesi.claims.sub : null
-
-  if (!idPengguna) {
-    return galat(401, 'TIDAK_TERAUTENTIKASI', 'Silakan masuk terlebih dahulu')
-  }
+  const supabase = await createClient();
+  const { data: sesi } = await supabase.auth.getClaims();
+  const idPengguna = typeof sesi?.claims?.sub === "string" ? sesi.claims.sub : null;
+  if (!idPengguna) return galat(401, "TIDAK_TERAUTENTIKASI", "Silakan masuk terlebih dahulu");
 
   try {
-    const { data: tempat, error: errTempat } = await supabase
-      .from('places')
-      .select('place_id')
-      .eq('place_id', id)
-      .maybeSingle()
-
-    if (errTempat) throw errTempat
-    if (!tempat) {
-      return galat(404, 'TIDAK_DITEMUKAN', 'Tempat tidak ditemukan')
+    const [tempat, profil, jenis, fitur] = await Promise.all([
+      supabase.from("places").select("place_id").eq("place_id", id).maybeSingle(),
+      supabase
+        .from("accessibility_profiles")
+        .select(
+          "tinggi_undakan_maks_cm, lebar_pintu_min_cm, butuh_ramp, butuh_jalur_bebas_tangga, butuh_toilet_aksesibel, butuh_lift, butuh_parkir_aksesibel",
+        )
+        .eq("user_id", idPengguna)
+        .maybeSingle(),
+      supabase.from("feature_types").select("feature_type_id, kode"),
+      supabase
+        .from("v_place_features")
+        .select("feature_type_id, status, nilai_numerik, confidence_efektif")
+        .eq("place_id", id),
+    ]);
+    const galatKueri = tempat.error ?? profil.error ?? jenis.error ?? fitur.error;
+    if (galatKueri) throw galatKueri;
+    if (!tempat.data) return galat(404, "TIDAK_DITEMUKAN", "Tempat tidak ditemukan");
+    if (!profil.data) {
+      return galat(409, "PROFIL_BELUM_ADA", "Lengkapi profil kebutuhan aksesibilitas terlebih dahulu");
     }
 
-    const { data: profilDb, error: errProfil } = await supabase
-      .from('accessibility_profiles')
-      .select(
-        'tinggi_undakan_maks_cm, lebar_pintu_min_cm, butuh_ramp, butuh_jalur_bebas_tangga, butuh_toilet_aksesibel, butuh_lift, butuh_parkir_aksesibel'
-      )
-      .eq('user_id', idPengguna)
-      .maybeSingle()
-
-    if (errProfil) throw errProfil
-    if (!profilDb) {
-      return galat(409, 'PROFIL_BELUM_ADA', 'Lengkapi profil kebutuhan aksesibilitas terlebih dahulu')
-    }
-
-    const { data: fiturRows, error: errFitur } = await supabase
-      .from('v_place_features')
-      .select('status, nilai_numerik, confidence_efektif, feature_types!inner(kode)')
-      .eq('place_id', id)
-
-    if (errFitur) throw errFitur
-
-    const fasilitas: DataFasilitasTempat = {}
-    for (const row of fiturRows ?? []) {
-      const ft = Array.isArray(row.feature_types) ? row.feature_types[0] : row.feature_types
-      const kode = ft?.kode as KodeFitur | undefined
-      if (!kode) continue
-
+    const kodeJenis = new Map(
+      (jenis.data ?? []).map((j) => [j.feature_type_id as number, j.kode as KodeFitur]),
+    );
+    const fasilitas: DataFasilitasTempat = {};
+    for (const baris of (fitur.data ?? []) as BarisFitur[]) {
+      const kode = kodeJenis.get(baris.feature_type_id);
+      if (!kode) continue;
       fasilitas[kode] = {
-        status: row.status as StatusFasilitas,
-        nilaiNumerik: row.nilai_numerik !== null ? Number(row.nilai_numerik) : null,
-        confidenceEfektif: Number(row.confidence_efektif ?? 0),
-      }
+        status: baris.status,
+        nilaiNumerik: baris.nilai_numerik === null ? null : Number(baris.nilai_numerik),
+        confidenceEfektif: Number(baris.confidence_efektif ?? 0),
+      };
     }
 
-    const profil: ProfilPengguna = {
-      tinggiUndakanMaksCm: Number(profilDb.tinggi_undakan_maks_cm),
-      lebarPintuMinCm: Number(profilDb.lebar_pintu_min_cm),
-      butuhRamp: Boolean(profilDb.butuh_ramp),
-      butuhJalurBebasTangga: Boolean(profilDb.butuh_jalur_bebas_tangga),
-      butuhToiletAksesibel: Boolean(profilDb.butuh_toilet_aksesibel),
-      butuhLift: Boolean(profilDb.butuh_lift),
-      butuhParkirAksesibel: Boolean(profilDb.butuh_parkir_aksesibel),
-    }
-
-    const dihitungPada = new Date().toISOString()
-    const hasil = hitungKesesuaian(profil, fasilitas, dihitungPada)
-
-    const admin = createAdminClient()
-    const { error: errSimpan } = await admin.from('compatibility_assessments').upsert(
+    const p = profil.data;
+    const hasil = hitungKesesuaian(
       {
-        user_id: idPengguna,
-        place_id: id,
-        skor: hasil.skor,
-        kategori: hasil.kategori,
-        rincian_penilaian: hasil,
-        dihitung_pada: dihitungPada,
+        tinggiUndakanMaksCm: Number(p.tinggi_undakan_maks_cm),
+        lebarPintuMinCm: Number(p.lebar_pintu_min_cm),
+        butuhRamp: p.butuh_ramp,
+        butuhJalurBebasTangga: p.butuh_jalur_bebas_tangga,
+        butuhToiletAksesibel: p.butuh_toilet_aksesibel,
+        butuhLift: p.butuh_lift,
+        butuhParkirAksesibel: p.butuh_parkir_aksesibel,
       },
-      { onConflict: 'user_id,place_id' }
-    )
+      fasilitas,
+      new Date().toISOString(),
+    );
 
-    if (errSimpan) {
-      console.error('Gagal menyimpan cache kesesuaian:', errSimpan)
-    }
+    // Hasil selalu dihitung ulang karena status fasilitas dan confidence berubah tanpa menghapus cache.
+    // Baris ini hanya cadangan untuk tampilan daftar tempat.
+    const { error: galatSimpan } = await createAdminClient()
+      .from("compatibility_assessments")
+      .upsert(
+        {
+          user_id: idPengguna,
+          place_id: id,
+          skor: hasil.skor,
+          kategori: hasil.kategori,
+          rincian_penilaian: hasil,
+          dihitung_pada: hasil.dihitungPada,
+        },
+        { onConflict: "user_id,place_id" },
+      );
+    if (galatSimpan) console.error("Gagal menyimpan hasil kesesuaian:", galatSimpan.message);
 
-    return Response.json(hasil)
+    return Response.json(hasil);
   } catch {
-    return galat(500, 'GALAT_SERVER', 'Skor kesesuaian gagal dihitung')
+    return galat(500, "GALAT_SERVER", "Skor kesesuaian gagal dihitung");
   }
 }
