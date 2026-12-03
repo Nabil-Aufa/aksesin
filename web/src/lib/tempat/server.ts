@@ -39,7 +39,7 @@ export function keRingkasan(baris: BarisTempat, lokasi: Koordinat | null): Ringk
   };
 }
 
-async function idTempatDenganFitur(supabase: SupabaseClient, idTempat: string[], kategori: KodeFitur[]) {
+export async function idTempatDenganFitur(supabase: SupabaseClient, idTempat: string[], kategori: KodeFitur[]) {
   const { data, error } = await supabase
     .from("place_features")
     .select("place_id, status, feature_types!inner(kode)")
@@ -72,6 +72,31 @@ export async function cariTempatLokal(
     baris = baris.filter((b) => lolos.has(b.place_id));
   }
   return baris.map((b) => keRingkasan(b, lokasi));
+}
+
+type BarisTerdekat = BarisTempat & { jarak_meter: number };
+
+// Memanggil fungsi basis data tempat_terdekat, yang memakai indeks places_lokasi_idx.
+export async function cariTempatTerdekat(
+  supabase: SupabaseClient,
+  lokasi: Koordinat,
+  radiusMeter: number,
+  kategori: KodeFitur[],
+  batas: number,
+): Promise<RingkasanTempat[]> {
+  const { data, error } = await supabase.rpc("tempat_terdekat", {
+    lat: lokasi.lat,
+    lon: lokasi.lon,
+    radius_meter: radiusMeter,
+    batas: kategori.length > 0 ? batas * 5 : batas,
+  });
+  if (error) throw new GagalMemuatTempat(error.message);
+  let baris = (data ?? []) as BarisTerdekat[];
+  if (kategori.length > 0 && baris.length > 0) {
+    const lolos = await idTempatDenganFitur(supabase, baris.map((b) => b.place_id), kategori);
+    baris = baris.filter((b) => lolos.has(b.place_id));
+  }
+  return baris.slice(0, batas).map((b) => ({ ...keRingkasan(b, null), jarakMeter: Math.round(b.jarak_meter) }));
 }
 
 type BarisFitur = {

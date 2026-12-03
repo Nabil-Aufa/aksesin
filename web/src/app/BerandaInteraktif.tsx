@@ -11,10 +11,13 @@ import { PratinjauPencocokan } from "@/components/tempat/PratinjauPencocokan";
 import { KerangkaHasil, PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { Tombol } from "@/components/ui/Tombol";
 import { kunciTempat } from "@/lib/tempat/penanda";
-import { tempatTerdekat, TerdekatBelumTersedia, type Koordinat } from "@/lib/tempat/terdekat";
+import { tempatTerdekat, type Koordinat } from "@/lib/tempat/terdekat";
+import { useSudahMasuk } from "@/lib/auth/sesi";
 import type { RingkasanTempat } from "@/types/tempat";
 
 const JUMLAH_SEKITAR = 3;
+// Radius maksimal di kontrak, supaya beranda tetap menampilkan tempat selama data masih sedikit.
+const RADIUS_SEKITAR = 5000;
 
 type KeadaanLokasi =
   | { jenis: "awal" }
@@ -24,8 +27,7 @@ type KeadaanLokasi =
 
 type Respons =
   | { kunci: string; hasil: RingkasanTempat[] }
-  | { kunci: string; galat: true }
-  | { kunci: string; belumTersedia: true };
+  | { kunci: string; galat: true };
 
 export function BerandaInteraktif() {
   const [lokasi, setLokasi] = useState<KeadaanLokasi>({ jenis: "awal" });
@@ -150,23 +152,24 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
   const koordinat = lokasi.jenis === "ada" ? lokasi.koordinat : null;
   const lat = koordinat?.lat ?? null;
   const lon = koordinat?.lon ?? null;
-  const kunci = koordinat ? `${lat},${lon}|${percobaan}` : "";
+  const sudahMasuk = useSudahMasuk();
+  const urutkan = sudahMasuk ? "skor" : "jarak";
+  const kunci = koordinat && sudahMasuk !== null ? `${lat},${lon}|${urutkan}|${percobaan}` : "";
 
   useEffect(() => {
-    if (lat === null || lon === null) return;
+    if (lat === null || lon === null || !kunci) return;
     const pembatal = new AbortController();
-    tempatTerdekat({ lat, lon }, JUMLAH_SEKITAR, pembatal.signal)
+    tempatTerdekat({ lat, lon }, JUMLAH_SEKITAR, { radius: RADIUS_SEKITAR, urutkan, signal: pembatal.signal })
       .then((hasil) => setRespons({ kunci, hasil }))
       .catch((galat: unknown) => {
         if (galat instanceof DOMException && galat.name === "AbortError") return;
-        setRespons(galat instanceof TerdekatBelumTersedia ? { kunci, belumTersedia: true } : { kunci, galat: true });
+        setRespons({ kunci, galat: true });
       });
     return () => pembatal.abort();
-  }, [lat, lon, kunci]);
+  }, [lat, lon, urutkan, kunci]);
 
   const memuat = Boolean(koordinat) && respons?.kunci !== kunci;
   const galat = !memuat && respons !== null && "galat" in respons;
-  const belumTersedia = !memuat && respons !== null && "belumTersedia" in respons;
   const hasil = koordinat && !memuat && respons && "hasil" in respons ? respons.hasil : [];
 
   return (
@@ -186,7 +189,7 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
           </h2>
           {koordinat && hasil.length > 0 && (
             <p className="hidden text-isi text-teks-sekunder lg:block">
-              Diurutkan dari yang paling dekat dengan lokasimu
+              {hasil.some((t) => t.kesesuaian) ? "Diurutkan dari yang paling sesuai dengan profilmu" : "Diurutkan dari yang paling dekat dengan lokasimu"}
             </p>
           )}
         </div>
@@ -228,18 +231,6 @@ function DiSekitarmu({ lokasi, judulRef, onCariAlamat }: DiSekitarmuProps) {
           </PesanKeadaan>
         ) : memuat ? (
           <KerangkaHasil jumlah={JUMLAH_SEKITAR} />
-        ) : belumTersedia ? (
-          <PesanKeadaan
-            ikon={MapPinOff}
-            judul="Tempat terdekat belum bisa ditampilkan"
-            aksi={
-              <Tombol varian="sekunder" onClick={onCariAlamat}>
-                Cari dengan nama atau alamat
-              </Tombol>
-            }
-          >
-            Pencarian berdasarkan lokasi sedang disiapkan. Sementara itu, cari tempat dengan nama atau alamat.
-          </PesanKeadaan>
         ) : galat ? (
           <PesanKeadaan
             ikon={WifiOff}

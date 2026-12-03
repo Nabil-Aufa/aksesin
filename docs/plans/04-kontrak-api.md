@@ -143,7 +143,8 @@ Aturan:
 - Maksimal 20 hasil.
 - Panggilan Nominatim di-cache 24 jam per kata kunci lewat opsi `next: { revalidate: 86400 }` pada `fetch`.
 - Kebijakan Nominatim membatasi 1 permintaan per detik dan melarang pencarian sambil mengetik. Karena itu frontend mengirim pencarian dengan `lokal=1` 500 ms setelah pengguna berhenti mengetik, dan baru mengirim tanpa `lokal` saat pengguna menekan Enter, tombol "Cari di OpenStreetMap", atau datang dari formulir cari beranda.
-- `urutkan=skor` dan filter `kategori` hanya berlaku untuk tempat yang sudah diimpor.
+- `urutkan=skor` dan filter `kategori` hanya berlaku untuk tempat yang sudah diimpor. Urutan `skor`: kategori `sesuai`, `sebagian_sesuai`, lalu `kurang_sesuai`, masing-masing dari skor tertinggi, kemudian `tidak_sesuai`, `belum_cukup_data`, dan terakhir tempat tanpa `kesesuaian`. Tanpa sesi atau tanpa profil, urutan asal dipertahankan.
+- `kesesuaian` dihitung langsung dengan `hitungKesesuaian` yang sama dengan `/api/tempat/{id}/kesesuaian`.
 
 ### GET /api/tempat/terdekat
 
@@ -151,8 +152,10 @@ Aturan:
 |---|---|---|
 | `lat`, `lon` | ya | Koordinat valid |
 | `radius` | tidak | Meter, 100 sampai 5000, bawaan 1000 |
+| `urutkan` | tidak | `jarak` (bawaan) atau `skor` |
+| `kategori` | tidak | Sama seperti di `/api/tempat/cari` |
 
-Respons 200 sama dengan `/api/tempat/cari`, hanya berisi tempat yang sudah diimpor, diurutkan dari yang terdekat, maksimal 20.
+Respons 200 sama dengan `/api/tempat/cari`, hanya berisi tempat yang sudah diimpor, diurutkan dari yang terdekat, maksimal 20. Radius di luar rentang menghasilkan `400 VALIDASI_GAGAL`. Endpoint memanggil fungsi basis data `tempat_terdekat`, yang menyaring dengan `st_dwithin` dan mengurutkan dengan operator `<->` sehingga memakai indeks `places_lokasi_idx`.
 
 ### POST /api/tempat/impor
 
