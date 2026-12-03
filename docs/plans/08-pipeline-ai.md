@@ -170,7 +170,7 @@ Sebelum kepala klasifikasi dilatih, model siap pakai dicoba langsung dengan kuer
 | `pintu` | 0,66 | 0,96 | 0,98 |
 | `toilet_aksesibel` | 0,98 | 0,95 | 0,98 |
 
-Kepala klasifikasi yang dilatih sendiri menaikkan AUC `ramp` dan `tangga` secara berarti, yaitu dua kelas yang paling menentukan apakah pengguna kursi roda dapat masuk ke suatu tempat. Perbandingan lengkap disusun di #28.
+Kepala klasifikasi yang dilatih sendiri menaikkan AUC `ramp` dan `tangga` secara berarti, yaitu dua kelas yang paling menentukan apakah pengguna kursi roda dapat masuk ke suatu tempat. Perbandingan pada foto dan lipatan yang sama, beserta presisi, recall, waktu, memori, dan contoh foto, ada di [Perbandingan Model](09-perbandingan-model.md).
 
 ### Target
 
@@ -269,6 +269,6 @@ ai-service/
 
 ### #28 Membandingkan akurasi model siap pakai dengan model hasil transfer learning
 
-- [ ] Model siap pakai (CLIP dan OWL-ViT dengan kueri teks) dan `aksesin-gabungan-v1` dievaluasi pada foto dan lipatan yang sama.
-- [ ] Hasil disusun dalam dokumen perbandingan berisi AUC, presisi, dan recall per kelas, waktu respons, kebutuhan memori, dan analisis minimal lima contoh foto yang dinilai berbeda.
-- [ ] Keputusan model produksi dicatat di [README dokumen](README.md#catatan-keputusan).
+- [x] Model siap pakai (CLIP dan OWL-ViT dengan kueri teks) dan `aksesin-gabungan-v1` dievaluasi pada foto dan lipatan yang sama.
+- [x] Hasil disusun dalam dokumen perbandingan berisi AUC, presisi, dan recall per kelas, waktu respons, kebutuhan memori, dan analisis minimal lima contoh foto yang dinilai berbeda.
+- [x] Keputusan model produksi dicatat di [README dokumen](README.md#catatan-keputusan).

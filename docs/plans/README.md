@@ -15,7 +15,8 @@ Folder ini sengaja dikecualikan dari GitHub Page, sehingga hanya terbaca lewat r
 | 5 | [Algoritma Penilaian](05-algoritma-penilaian.md) | Rumus skor kesesuaian dan Accessibility Confidence beserta kasus uji |
 | 6 | [Rencana Sprint](06-rencana-sprint.md) | Jadwal, pembagian issue per sprint, prioritas, dependensi |
 | 7 | [Panduan Antarmuka](07-panduan-antarmuka.md) | Warna, tipografi, komponen, standar aksesibilitas antarmuka |
-| 8 | [Pipeline AI](08-pipeline-ai.md) | Dataset, anotasi, pelatihan, evaluasi, perbandingan dengan vision API |
+| 8 | [Pipeline AI](08-pipeline-ai.md) | Dataset, anotasi, pelatihan, evaluasi, layanan deteksi |
+| 9 | [Perbandingan Model](09-perbandingan-model.md) | Akurasi, waktu, dan memori model siap pakai dibandingkan dengan model hasil transfer learning |
 | - | [Proposal Aksesin](Aksesin_proposal_edited.md) | Latar belakang, fitur, analisis kompetitor |
 
 ## Urutan baca per peran
@@ -24,7 +25,7 @@ Semua anggota membaca dokumen 1, 2, dan 6 terlebih dahulu. Setelah itu:
 
 | Anggota | Peran | Dokumen utama |
 |---|---|---|
-| Nabil Aufa Danaputra | Project manager, AI engineer | 4 (bagian layanan AI), 8 |
+| Nabil Aufa Danaputra | Project manager, AI engineer | 4 (bagian layanan AI), 8, 9 |
 | Nayla Thalita | UI/UX, cloud engineer | 3, 7, lalu 4 untuk halaman yang memanggil API |
 | Gilbert S. H. Nainggolan | Software engineer | 3, 4, 5 |
 
@@ -55,3 +56,4 @@ Keputusan berikut sudah disepakati. Perubahan terhadap salah satunya harus dibah
 | 10 Okt 2026 | Persetujuan review tidak lagi wajib, pull request digabung setelah CI hijau | Mempercepat alur kerja tim, pemeriksaan menyeluruh dilakukan lewat smoke test menjelang rilis |
 | 3 Des 2026 | Pengujian #34 memakai persona dan evaluasi heuristik, bukan sesi langsung bersama pengguna kursi roda | Peserta tidak berhasil didapat dan tenggat proyek sudah dekat |
 | 3 Des 2026 | Foto laporan data demo #41 boleh memakai foto berlisensi terbuka dengan sumber dicatat | Tenggat proyek sudah dekat, sejalan dengan keputusan dataset AI 10 Oktober |
+| 3 Des 2026 | Produksi memakai `MODE_DETEKSI=gabungan` dengan `aksesin-gabungan-v1` | AUC lebih tinggi dari CLIP dan OWL-ViT di keempat kelas, terutama `ramp` dan `tangga`, dengan waktu per foto setara. Lihat [Perbandingan Model](09-perbandingan-model.md) |
