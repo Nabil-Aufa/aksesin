@@ -18,7 +18,9 @@ SIMPANGAN_IMAGENET = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 class PengekstrakFitur:
     def __init__(self) -> None:
         self.model_global = AutoModel.from_pretrained(MODEL_GLOBAL, revision=REVISI_GLOBAL).eval()
-        self.prosesor_regional = OwlViTProcessor.from_pretrained(MODEL_REGIONAL, revision=REVISI_REGIONAL)
+        self.prosesor_regional = OwlViTProcessor.from_pretrained(
+            MODEL_REGIONAL, revision=REVISI_REGIONAL
+        )
         self.model_regional = OwlViTForObjectDetection.from_pretrained(
             MODEL_REGIONAL, revision=REVISI_REGIONAL
         ).eval()
