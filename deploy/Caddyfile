@@ -1,0 +1,5 @@
+# Sertifikat HTTPS diambil otomatis dari Let's Encrypt untuk DOMAIN.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy web:3000
+}
