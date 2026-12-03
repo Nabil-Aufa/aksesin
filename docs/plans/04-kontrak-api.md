@@ -393,7 +393,14 @@ DELETE membatalkan verifikasi milik pengguna, sehingga pengguna dapat mengganti 
 { "alasan": "Ramp ini sudah dibongkar sejak renovasi" }
 ```
 
-Respons 201. Laporan otomatis berubah menjadi `perlu_tinjau`. Galat `409 KONFLIK` jika pengguna sudah pernah menandai laporan yang sama.
+Respons 201 berisi `id` tanda. Laporan otomatis berubah menjadi `perlu_tinjau` lewat pemicu `saat_laporan_ditandai`, termasuk laporan yang sebelumnya `disetujui`. `alasan` 5 sampai 500 karakter.
+
+| Respons | Kondisi |
+|---|---|
+| 401 `TIDAK_TERAUTENTIKASI` | Tanpa sesi |
+| 403 `TIDAK_DIIZINKAN` | Menandai laporan milik sendiri |
+| 404 `TIDAK_DITEMUKAN` | Laporan tidak ada atau ditolak |
+| 409 `KONFLIK` | Sudah pernah menandai laporan yang sama |
 
 ## Endpoint moderasi
 
@@ -404,7 +411,7 @@ Respons 201. Laporan otomatis berubah menjadi `perlu_tinjau`. Galat `409 KONFLIK
 | `status` | tidak | Bawaan `perlu_tinjau` |
 | `halaman` | tidak | 20 item per halaman |
 
-Setiap item berisi data laporan seperti di `/api/tempat/{id}/bukti`, ditambah `tempat`, `fitur`, `alasanTinjau` (`deteksi_bertentangan`, `ditandai_pengguna`, atau keduanya), dan daftar `tanda`.
+Setiap item berisi data laporan seperti di `/api/tempat/{id}/bukti`, ditambah `tempat`, `fitur`, `alasanTinjau` (`deteksi_bertentangan`, `ditandai_pengguna`, atau keduanya), dan daftar `tanda`. `alasanTinjau` berisi `ditandai_pengguna` jika ada tanda berstatus `terbuka`, dan `deteksi_bertentangan` jika foto yang sudah dideteksi tidak memuat label pendukung fasilitas yang dilaporkan, atau memuat `tangga` untuk jalur bebas tangga. Setiap item juga memuat `fasilitasSaatIni` (`status`, `nilaiNumerik`, `terakhirDiverifikasi`, atau `null`) untuk perbandingan. Antrean diurutkan dari laporan terlama. Respons berisi `laporan`, `jumlah`, `halaman`, dan `totalHalaman`.
 
 ### PATCH /api/moderasi/laporan/{id}
 
@@ -412,7 +419,7 @@ Setiap item berisi data laporan seperti di `/api/tempat/{id}/bukti`, ditambah `t
 { "keputusan": "ditolak" }
 ```
 
-`keputusan` bernilai `disetujui` atau `ditolak`. Tanda terbuka pada laporan tersebut otomatis berubah menjadi `ditindaklanjuti`.
+`keputusan` bernilai `disetujui` atau `ditolak`. Tanda terbuka pada laporan tersebut otomatis berubah menjadi `ditindaklanjuti`. Perubahan tanda dilakukan pemicu `saat_moderator_memutuskan` di basis data. Respons 200 berisi `id` dan `statusModerasi`.
 
 ### PATCH /api/moderasi/tanda/{id}
 
@@ -426,7 +433,9 @@ Setiap item berisi data laporan seperti di `/api/tempat/{id}/bukti`, ditambah `t
 { "nama": "Perpustakaan Pusat UGM", "kategori": "library", "alamat": "Jl. Tri Dharma, Sleman" }
 ```
 
-Semua field opsional, minimal satu harus ada.
+Semua field opsional, minimal satu harus ada. Respons 200 berisi `id`, `nama`, `kategori`, dan `alamat` setelah diubah.
+
+Semua endpoint moderasi mengembalikan `401 TIDAK_TERAUTENTIKASI` tanpa sesi dan `403 TIDAK_DIIZINKAN` untuk pengguna yang bukan moderator. `PATCH /api/moderasi/tanda/{id}` menerima `status` `diabaikan` atau `ditindaklanjuti` dan mengembalikan `id` serta `status`.
 
 ## Layanan deteksi AI
 
