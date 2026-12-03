@@ -29,6 +29,7 @@ import {
 import { PanelKesesuaian, tautanMasuk } from "@/components/tempat/PanelKesesuaian";
 import { ambilKesesuaian, type KeadaanKesesuaian } from "@/lib/tempat/kesesuaian";
 import { useSudahMasuk } from "@/lib/auth/sesi";
+import { labelKategori } from "@/lib/tempat/kategori";
 
 const JUMLAH_AWAL_HP = 4;
 
@@ -162,7 +163,7 @@ export function IsiDetail({ data, kesesuaian, onCobaLagiKesesuaian }: IsiDetailP
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:gap-x-10 lg:gap-y-6">
         <div className="flex flex-col gap-2 lg:col-start-1 lg:row-start-1">
           {tempat.kategori && (
-            <p className="text-kecil font-bold text-teks-sekunder">{tempat.kategori}</p>
+            <p className="text-kecil font-bold text-teks-sekunder">{labelKategori(tempat.kategori)}</p>
           )}
           <h1 className="font-judul text-judul-1 text-tinta lg:text-judul-besar">{tempat.nama}</h1>
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-kecil text-teks-sekunder">

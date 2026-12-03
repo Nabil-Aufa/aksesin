@@ -30,18 +30,24 @@ type BarisFasilitasProps = {
   href: string;
 };
 
+const labelSumberData: Record<string, string> = {
+  osm: "data OpenStreetMap",
+  moderator: "data moderator",
+};
+
 export function keteranganKepercayaan(fasilitas: FasilitasTempat) {
-  if (fasilitas.status === "tidak_diketahui" || fasilitas.jumlahLaporan === 0) {
-    return "Belum ada laporan";
-  }
+  if (fasilitas.status === "tidak_diketahui") return "Belum ada laporan";
   const { label } = penandaKepercayaan[fasilitas.kepercayaan.tingkat];
-  return `${label} · ${fasilitas.jumlahLaporan} laporan`;
+  if (fasilitas.jumlahLaporan > 0) return `${label} · ${fasilitas.jumlahLaporan} laporan`;
+  // Status yang sudah diketahui tanpa laporan pengguna berasal dari impor OpenStreetMap atau moderator.
+  const sumber = fasilitas.sumberData ? labelSumberData[fasilitas.sumberData] : undefined;
+  return sumber ? `${label} · ${sumber}` : label;
 }
 
 export function BarisFasilitas({ fasilitas, href }: BarisFasilitasProps) {
   const Ikon = ikonFitur[fasilitas.kode];
   const ukuran = ukuranBerlabel(fasilitas);
-  const adaData = fasilitas.status !== "tidak_diketahui" && fasilitas.jumlahLaporan > 0;
+  const adaData = fasilitas.status !== "tidak_diketahui";
   const kepercayaan = penandaKepercayaan[fasilitas.kepercayaan.tingkat];
   const IkonKepercayaan = kepercayaan.ikon;
 

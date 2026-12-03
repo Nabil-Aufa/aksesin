@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { BarisFasilitas } from "@/components/tempat/BarisFasilitas";
+import { BarisFasilitas, keteranganKepercayaan } from "@/components/tempat/BarisFasilitas";
 import {
   ambilDetailTempat,
   daftarNama,
@@ -120,6 +120,25 @@ describe("pesanDataKosong", () => {
 
   test("tanpa fasilitas kosong tidak ada pesan", () => {
     expect(pesanDataKosong([])).toBeNull();
+  });
+});
+
+describe("keteranganKepercayaan", () => {
+  const dasar = detailContoh("contoh-perpustakaan-ugm")!.fasilitas.find((f) => f.kode === "ramp")!;
+
+  test("status dari impor OpenStreetMap tidak disebut belum ada laporan", () => {
+    const f = { ...dasar, status: "tersedia" as const, jumlahLaporan: 0, sumberData: "osm" as const };
+    expect(keteranganKepercayaan(f)).toMatch(/· data OpenStreetMap$/);
+  });
+
+  test("status dari moderator menyebut sumbernya", () => {
+    const f = { ...dasar, status: "tersedia" as const, jumlahLaporan: 0, sumberData: "moderator" as const };
+    expect(keteranganKepercayaan(f)).toMatch(/· data moderator$/);
+  });
+
+  test("status tidak diketahui tetap belum ada laporan", () => {
+    const f = { ...dasar, status: "tidak_diketahui" as const, jumlahLaporan: 0, sumberData: null };
+    expect(keteranganKepercayaan(f)).toBe("Belum ada laporan");
   });
 });
 

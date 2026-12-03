@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { penandaKesesuaian, type NadaChip } from "@/components/ui/Chip";
 import { formatJarak } from "@/lib/tempat/cari";
 import type { RingkasanTempat } from "@/types/tempat";
+import { labelKategori } from "@/lib/tempat/kategori";
 
 export const kelasTeksNada: Record<NadaChip, string> = {
   sukses: "text-sukses",
@@ -60,7 +61,7 @@ export function HasilRingkas({ tempat, terpilih = false }: HasilRingkasProps) {
           </span>
         ) : (
           tempat.kategori && (
-            <span className="text-kecil text-teks-sekunder">{tempat.kategori}</span>
+            <span className="text-kecil text-teks-sekunder">{labelKategori(tempat.kategori)}</span>
           )
         )}
       </span>

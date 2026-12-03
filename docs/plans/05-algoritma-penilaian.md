@@ -45,7 +45,7 @@ Aturan penilaian, diperiksa berurutan dan berhenti di aturan pertama yang cocok:
 
 | Urutan | Kondisi | Hasil |
 |---|---|---|
-| 1 | `confidence_efektif` fasilitas kurang dari 0,25 | `tidak_diketahui`, dengan penanda `kepercayaanRendah` |
+| 1 | Status bukan `tidak_diketahui` dan `confidence_efektif` kurang dari 0,25 | `tidak_diketahui`, dengan penanda `kepercayaanRendah`. `kondisiTempat` tetap berisi status aslinya, misalnya "Tidak tersedia", supaya pengguna tahu data mana yang diabaikan |
 | 2 | Status `tidak_diketahui` | `tidak_diketahui` |
 | 3 | Status `tidak_tersedia` | `tidak_terpenuhi` |
 | 4 | `akses_masuk` dengan `nilaiNumerik` terisi | `terpenuhi` jika nilai ≤ `tinggiUndakanMaksCm`, selain itu `tidak_terpenuhi` |
