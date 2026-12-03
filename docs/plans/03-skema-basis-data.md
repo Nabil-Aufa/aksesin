@@ -313,7 +313,7 @@ Semua tabel mengaktifkan row level security. Server aplikasi web yang memakai `S
 
 | Tabel | Baca | Tambah | Ubah | Hapus |
 |---|---|---|---|---|
-| `users` | Semua pengguna login, tanpa kolom `email` | Trigger saja | Diri sendiri, kolom `nama` saja | Tidak ada |
+| `users` | Semua pengguna login tanpa kolom `email`. Pengunjung hanya kolom `nama`, untuk nama pelapor di halaman bukti | Trigger saja | Diri sendiri, kolom `nama` saja | Tidak ada |
 | `accessibility_profiles` | Diri sendiri | Diri sendiri | Diri sendiri | Diri sendiri |
 | `places` | Publik | Server | Moderator | Tidak ada |
 | `feature_types` | Publik | Tidak ada | Tidak ada | Tidak ada |
