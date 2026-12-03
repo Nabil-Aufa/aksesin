@@ -6,7 +6,9 @@ from transformers import AutoModel, OwlViTForObjectDetection, OwlViTProcessor
 from app.detektor.kepala import FiturFoto
 
 MODEL_GLOBAL = "facebook/dinov2-base"
+REVISI_GLOBAL = "f9e44c814b77203eaa57a6bdbbd535f21ede1415"
 MODEL_REGIONAL = "google/owlvit-base-patch32"
+REVISI_REGIONAL = "cbc355fb364588351c5d51c7f74465e8e7ec6f72"
 KUERI_TOILET = ["a toilet with grab bars", "a wheelchair accessible toilet"]
 SISI_GLOBAL = 224
 RATA_IMAGENET = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
@@ -15,9 +17,11 @@ SIMPANGAN_IMAGENET = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 
 class PengekstrakFitur:
     def __init__(self) -> None:
-        self.model_global = AutoModel.from_pretrained(MODEL_GLOBAL).eval()
-        self.prosesor_regional = OwlViTProcessor.from_pretrained(MODEL_REGIONAL)
-        self.model_regional = OwlViTForObjectDetection.from_pretrained(MODEL_REGIONAL).eval()
+        self.model_global = AutoModel.from_pretrained(MODEL_GLOBAL, revision=REVISI_GLOBAL).eval()
+        self.prosesor_regional = OwlViTProcessor.from_pretrained(MODEL_REGIONAL, revision=REVISI_REGIONAL)
+        self.model_regional = OwlViTForObjectDetection.from_pretrained(
+            MODEL_REGIONAL, revision=REVISI_REGIONAL
+        ).eval()
         self.kueri_toilet = self._siapkan_kueri_toilet()
 
     @torch.no_grad()
