@@ -1,0 +1,22 @@
+{
+  "version": 0.6,
+  "elements": [
+    {
+      "type": "way",
+      "id": 123456789,
+      "center": { "lat": -7.7713, "lon": 110.3775 },
+      "tags": {
+        "name": "Perpustakaan UGM",
+        "amenity": "library",
+        "building": "yes",
+        "addr:street": "Jalan Tri Dharma",
+        "addr:city": "Sleman",
+        "wheelchair": "yes",
+        "ramp:wheelchair": "yes",
+        "door:width": "0.9",
+        "toilets:wheelchair": "no",
+        "capacity:disabled": "2"
+      }
+    }
+  ]
+}

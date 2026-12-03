@@ -1,0 +1,12 @@
+{
+  "version": 0.6,
+  "elements": [
+    {
+      "type": "node",
+      "id": 987654321,
+      "lat": -7.7829,
+      "lon": 110.3671,
+      "tags": { "name": "Warung Kopi", "amenity": "cafe", "wheelchair": "limited", "step_count": "3" }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "osm_type": "way",
+    "osm_id": 123456789,
+    "lat": "-7.7713",
+    "lon": "110.3775",
+    "category": "amenity",
+    "type": "library",
+    "name": "Perpustakaan UGM",
+    "display_name": "Perpustakaan UGM, Jalan Tri Dharma, Bulaksumur, Sleman, Daerah Istimewa Yogyakarta, Indonesia"
+  },
+  {
+    "osm_type": "node",
+    "osm_id": 555,
+    "lat": "-7.80",
+    "lon": "110.36",
+    "category": "place",
+    "type": "yes",
+    "name": "",
+    "display_name": "Perpustakaan Kota, Kotabaru, Yogyakarta, Indonesia"
+  }
+]
