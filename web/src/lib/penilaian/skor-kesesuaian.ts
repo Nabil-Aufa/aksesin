@@ -1,22 +1,15 @@
-export type KodeFitur =
-  | 'akses_masuk'
-  | 'lebar_pintu'
-  | 'ramp'
-  | 'jalur_bebas_tangga'
-  | 'toilet_aksesibel'
-  | 'lift'
-  | 'parkir_aksesibel'
+import type { KategoriKesesuaian, StatusFasilitas } from '@/types/status'
+import type { KodeFitur } from '@/types/tempat'
+import type { HasilKriteria, HasilPenilaian, RincianKriteria } from '@/types/penilaian'
 
-export type StatusFasilitas = 'tersedia' | 'terbatas' | 'tidak_tersedia' | 'tidak_diketahui'
-
-export type HasilKriteria = 'terpenuhi' | 'sebagian' | 'tidak_terpenuhi' | 'tidak_diketahui'
-
-export type KategoriKesesuaian =
-  | 'sesuai'
-  | 'sebagian_sesuai'
-  | 'kurang_sesuai'
-  | 'tidak_sesuai'
-  | 'belum_cukup_data'
+export type {
+  KodeFitur,
+  StatusFasilitas,
+  HasilKriteria,
+  KategoriKesesuaian,
+  RincianKriteria,
+  HasilPenilaian,
+}
 
 export interface ProfilPengguna {
   tinggiUndakanMaksCm?: number
@@ -35,26 +28,6 @@ export interface FasilitasTempat {
 }
 
 export type DataFasilitasTempat = Partial<Record<KodeFitur, FasilitasTempat>>
-
-export interface RincianKriteria {
-  kode: KodeFitur
-  nama: string
-  bobot: number
-  hasil: HasilKriteria
-  syarat: string
-  kondisiTempat: string
-  kepercayaanRendah: boolean
-}
-
-export interface HasilPenilaian {
-  skor: number | null
-  kategori: KategoriKesesuaian
-  kelengkapan: number
-  jumlahKebutuhan: number
-  jumlahTerpenuhi: number
-  kriteria: RincianKriteria[]
-  dihitungPada: string
-}
 
 const DEFAULT_TINGGI_UNDAKAN_MAKS = 3
 const DEFAULT_LEBAR_PINTU_MIN = 80
