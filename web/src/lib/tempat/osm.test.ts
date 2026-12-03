@@ -136,6 +136,7 @@ describe("dariLookupNominatim", () => {
       sumberEksternalId: "osm:way/121883365",
       nama: "Perpustakaan Fakultas Teknik UGM",
       kategori: "library",
+      alamat: "Jalan Teknika, Sleman",
       latitude: -7.7658945,
     });
     expect(tempat.fitur.find((f) => f.kode === "akses_masuk")!.status).toBe("tersedia");

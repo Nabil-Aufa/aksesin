@@ -20,6 +20,7 @@ const DAFTAR_URL_OVERPASS = [
 ];
 const DETIK_CACHE_NOMINATIM = 24 * 60 * 60;
 const BATAS_WAKTU_MS = 10000;
+const BATAS_WAKTU_OVERPASS_MS = 4000;
 
 export class LayananLuarGagal extends Error {}
 
@@ -50,7 +51,7 @@ async function ambilElemenOverpass(url: string, kueri: string): Promise<ElemenOv
     headers: { "User-Agent": userAgent(), "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ data: kueri }),
     cache: "no-store",
-    signal: AbortSignal.timeout(BATAS_WAKTU_MS),
+    signal: AbortSignal.timeout(BATAS_WAKTU_OVERPASS_MS),
   });
   if (!respons.ok) throw new LayananLuarGagal(`Overpass ${respons.status}`);
   const isi: { elements?: ElemenOverpass[] } = await respons.json();
@@ -77,7 +78,7 @@ async function ambilElemenNominatim(tipe: TipeOsm, id: number): Promise<ElemenOv
 export async function ambilTempatOverpass(sumberEksternalId: string): Promise<TempatOsm | null> {
   const sumber = uraiSumberEksternalId(sumberEksternalId);
   if (!sumber) return null;
-  const kueri = `[out:json][timeout:8];${sumber.tipe}(${sumber.id});out center tags;`;
+  const kueri = `[out:json][timeout:4];${sumber.tipe}(${sumber.id});out center tags;`;
 
   const percobaan = [
     ...DAFTAR_URL_OVERPASS.map((url) => () => ambilElemenOverpass(url, kueri)),

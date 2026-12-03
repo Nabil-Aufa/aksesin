@@ -131,6 +131,7 @@ function kategoriDariTag(tags: Record<string, string>) {
 }
 
 function alamatDariTag(tags: Record<string, string>) {
+  if (tags["addr:full"]) return tags["addr:full"];
   const jalan = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
   const bagian = [jalan, tags["addr:suburb"], tags["addr:city"]].filter(Boolean);
   return bagian.length > 0 ? bagian.join(", ") : null;
@@ -184,6 +185,13 @@ export function dariLookupNominatim(hasil: HasilLookupNominatim): ElemenOverpass
   const tags: Record<string, string> = { ...(hasil.extratags ?? {}) };
   if (hasil.name) tags.name = hasil.name;
   if (hasil.category && hasil.type && !tags[hasil.category]) tags[hasil.category] = hasil.type;
+  const alamat = hasil.display_name
+    .split(",")
+    .map((b) => b.trim())
+    .filter((b) => b && b !== hasil.name)
+    .slice(0, 3)
+    .join(", ");
+  if (alamat && !tags["addr:full"]) tags["addr:full"] = alamat;
   return {
     type: hasil.osm_type as TipeOsm,
     id: hasil.osm_id,
