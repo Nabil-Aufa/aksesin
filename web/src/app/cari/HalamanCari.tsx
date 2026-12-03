@@ -17,7 +17,7 @@ import { NavBawah } from "@/components/navigasi/NavBawah";
 import { HasilRingkas } from "@/components/tempat/HasilRingkas";
 import { KerangkaHasil, PesanKeadaan } from "@/components/ui/PesanKeadaan";
 import { Tombol } from "@/components/ui/Tombol";
-import { cariTempat, JEDA_KETIK_MS, MINIMAL_KARAKTER } from "@/lib/tempat/cari";
+import { cariTempat, JEDA_KETIK_MS, LayananLuarGagal, MINIMAL_KARAKTER } from "@/lib/tempat/cari";
 import { kunciTempat } from "@/lib/tempat/penanda";
 import type { KodeFitur, RingkasanTempat } from "@/types/tempat";
 import { PanelPeta } from "./PanelPeta";
@@ -37,7 +37,7 @@ const kodeFilter = new Set<string>(pilihanFilter.map((f) => f.kode));
 
 type Respons =
   | { kunci: string; jenis: "hasil"; hasil: RingkasanTempat[] }
-  | { kunci: string; jenis: "galat" };
+  | { kunci: string; jenis: "galat"; layananLuar: boolean };
 
 function kataKunciSah(teks: string | null) {
   const bersih = (teks ?? "").trim();
@@ -97,7 +97,7 @@ export function HalamanCari() {
       .then((hasil) => setRespons({ kunci, jenis: "hasil", hasil }))
       .catch((galat: unknown) => {
         if (galat instanceof DOMException && galat.name === "AbortError") return;
-        setRespons({ kunci, jenis: "galat" });
+        setRespons({ kunci, jenis: "galat", layananLuar: galat instanceof LayananLuarGagal });
       });
     return () => pembatal.abort();
   }, [kataKunci, filter, luas, urutan, urutanDipilih, sudahMasuk, kunci]);
@@ -245,7 +245,7 @@ export function HalamanCari() {
               <PesanKeadaan
                 ikon={WifiOff}
                 nada="galat"
-                judul="Pencarian gagal dimuat"
+                judul={respons?.jenis === "galat" && respons.layananLuar ? "OpenStreetMap sedang tidak bisa dihubungi" : "Pencarian gagal dimuat"}
                 aksi={<Tombol onClick={() => setPercobaan((n) => n + 1)}>Coba lagi</Tombol>}
               >
                 Koneksi terputus atau server sedang sibuk. Data yang sudah kamu ketik tidak hilang.

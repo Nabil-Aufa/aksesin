@@ -53,6 +53,7 @@ export async function GET(request: Request) {
   }
 
   // lokal=1 dipakai saat pengguna masih mengetik, karena kebijakan Nominatim melarang pencarian sambil mengetik.
+  let nominatimGagal = false;
   if (!lokal && hasil.length < MINIMAL_HASIL_LOKAL && kategori.length === 0) {
     try {
       const sudahAda = new Set(hasil.map((t) => t.sumberEksternalId));
@@ -64,8 +65,12 @@ export async function GET(request: Request) {
         }));
       hasil = [...hasil, ...luar];
     } catch {
-      // Hasil lokal tetap dikirim walau Nominatim gagal.
+      // Hasil lokal tetap dikirim walau Nominatim gagal, kecuali tidak ada hasil sama sekali.
+      nominatimGagal = true;
     }
+  }
+  if (nominatimGagal && hasil.length === 0) {
+    return galat(502, "LAYANAN_LUAR_GAGAL", "OpenStreetMap sedang tidak bisa dihubungi");
   }
 
   const { data: sesi } = await supabase.auth.getClaims();
