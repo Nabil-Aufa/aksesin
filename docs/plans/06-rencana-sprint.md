@@ -194,11 +194,11 @@ Tidak ada pekerjaan terjadwal. Repositori hanya menerima perbaikan untuk bug yan
 
 ### #32 Menulis pengujian unit dan pengujian integrasi
 
-- [ ] Seluruh kasus uji di [Algoritma Penilaian](05-algoritma-penilaian.md) tercakup.
-- [ ] Setiap poin kriteria penerimaan #15 memiliki pengujian yang dapat dijalankan ulang.
-- [ ] Endpoint laporan, verifikasi, dan moderasi memiliki pengujian integrasi untuk jalur berhasil dan jalur galat utama.
-- [ ] Layanan AI memiliki pengujian untuk kedua mode detektor dengan pengekstrak fitur tiruan, tanpa memuat model sungguhan.
-- [ ] Seluruh pengujian berjalan di CI.
+- [x] Seluruh kasus uji di [Algoritma Penilaian](05-algoritma-penilaian.md) tercakup.
+- [x] Setiap poin kriteria penerimaan #15 memiliki pengujian yang dapat dijalankan ulang.
+- [x] Endpoint laporan, verifikasi, dan moderasi memiliki pengujian integrasi untuk jalur berhasil dan jalur galat utama.
+- [x] Layanan AI memiliki pengujian untuk kedua mode detektor dengan pengekstrak fitur tiruan, tanpa memuat model sungguhan.
+- [x] Seluruh pengujian berjalan di CI.
 
 ### #34 Melakukan pengujian berbasis persona pengguna kursi roda
 
