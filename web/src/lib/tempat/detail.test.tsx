@@ -46,12 +46,6 @@ describe("detailContoh", () => {
 });
 
 describe("ambilDetailTempat", () => {
-  test("memakai data contoh selama endpoint belum ada", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 404 })));
-    const detail = await ambilDetailTempat("contoh-perpustakaan-ugm");
-    expect(detail.tempat.nama).toBe("Perpustakaan UGM");
-  });
-
   test("404 dengan galat JSON dari API berarti tempat tidak ditemukan", async () => {
     vi.stubGlobal(
       "fetch",
@@ -71,12 +65,9 @@ describe("ambilDetailTempat", () => {
 });
 
 describe("imporTempat", () => {
-  test("tempat contoh yang belum diimpor mendapat id contoh yang bisa dibuka", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 404 })));
-    const id = await imporTempat("osm:node/1008");
-    const detail = detailContoh(id)!;
-    expect(detail.tempat.nama).toBe("Perpustakaan Kolese St. Ignatius");
-    expect(detail.fasilitas.every((f) => f.status === "tidak_diketahui")).toBe(true);
+  test("404 berarti tempat tidak ada di OpenStreetMap", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ galat: { kode: "TIDAK_DITEMUKAN" } }, { status: 404 })));
+    await expect(imporTempat("osm:node/1")).rejects.toBeInstanceOf(TempatTidakDitemukan);
   });
 
   test("memakai id dari API jika endpoint tersedia", async () => {

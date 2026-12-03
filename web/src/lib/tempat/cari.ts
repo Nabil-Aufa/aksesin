@@ -1,5 +1,4 @@
 import type { KodeFitur, RingkasanTempat } from "@/types/tempat";
-import { cariDataContoh } from "@/lib/tempat/data-contoh";
 
 export const MINIMAL_KARAKTER = 3;
 export const JEDA_KETIK_MS = 500;
@@ -8,6 +7,9 @@ type ParameterCari = {
   kataKunci: string;
   kategori?: KodeFitur[];
   lokasi?: { lat: number; lon: number } | null;
+  // Saat pengguna masih mengetik, hanya data Aksesin yang dicari. OpenStreetMap baru dicari saat Enter.
+  hanyaLokal?: boolean;
+  urutkan?: "relevansi" | "skor";
   signal?: AbortSignal;
 };
 
@@ -15,6 +17,8 @@ export async function cariTempat({
   kataKunci,
   kategori = [],
   lokasi,
+  hanyaLokal = false,
+  urutkan = "relevansi",
   signal,
 }: ParameterCari): Promise<RingkasanTempat[]> {
   const parameter = new URLSearchParams({ q: kataKunci.trim() });
@@ -23,11 +27,10 @@ export async function cariTempat({
     parameter.set("lat", String(lokasi.lat));
     parameter.set("lon", String(lokasi.lon));
   }
+  if (hanyaLokal) parameter.set("lokal", "1");
+  if (urutkan !== "relevansi") parameter.set("urutkan", urutkan);
 
   const respons = await fetch(`/api/tempat/cari?${parameter}`, { signal });
-
-  // Endpoint dari #16 belum ada. Selama masih 404, pakai data contoh.
-  if (respons.status === 404) return cariDataContoh(kataKunci, kategori);
   if (!respons.ok) throw new Error(`Pencarian gagal (${respons.status})`);
 
   const isi: { hasil: RingkasanTempat[] } = await respons.json();

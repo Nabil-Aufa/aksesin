@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   Check,
@@ -21,8 +21,10 @@ import { cariTempat, JEDA_KETIK_MS, MINIMAL_KARAKTER } from "@/lib/tempat/cari";
 import { kunciTempat } from "@/lib/tempat/penanda";
 import type { KodeFitur, RingkasanTempat } from "@/types/tempat";
 import { PanelPeta } from "./PanelPeta";
+import { useSudahMasuk } from "@/lib/auth/sesi";
 
 type Tampilan = "daftar" | "peta";
+type Urutan = "relevansi" | "skor";
 
 const pilihanFilter: { kode: KodeFitur; label: string }[] = [
   { kode: "ramp", label: "Ramp" },
@@ -48,6 +50,8 @@ export function HalamanCari() {
 
   const [teks, setTeks] = useState(parameter.get("q") ?? "");
   const [kataKunci, setKataKunci] = useState(() => kataKunciSah(parameter.get("q")));
+  // Datang dengan q di URL berarti pencarian sudah dikirim (Enter di beranda atau header), jadi boleh mencari di OpenStreetMap.
+  const [luas, setLuas] = useState(() => Boolean(kataKunciSah(parameter.get("q"))));
   const [filter, setFilter] = useState<KodeFitur[]>(() =>
     (parameter.get("kategori") ?? "")
       .split(",")
@@ -59,8 +63,15 @@ export function HalamanCari() {
   const [percobaan, setPercobaan] = useState(0);
   const [respons, setRespons] = useState<Respons | null>(null);
   const [idTerpilih, setIdTerpilih] = useState<string | null>(null);
+  const sudahMasuk = useSudahMasuk();
+  const [urutanDipilih, setUrutanDipilih] = useState<Urutan | null>(() => {
+    const nilai = parameter.get("urutkan");
+    return nilai === "skor" || nilai === "relevansi" ? nilai : null;
+  });
+  // Pengguna yang masuk melihat urutan kesesuaian lebih dulu, sesuai rancangan halaman hasil.
+  const urutan: Urutan = urutanDipilih ?? (sudahMasuk ? "skor" : "relevansi");
 
-  const kunci = `${kataKunci}|${filter.join(",")}|${percobaan}`;
+  const kunci = `${kataKunci}|${filter.join(",")}|${luas}|${urutan}|${percobaan}`;
 
   useEffect(() => {
     const pengatur = setTimeout(() => setKataKunci(kataKunciSah(teks)), JEDA_KETIK_MS);
@@ -72,25 +83,43 @@ export function HalamanCari() {
     if (kataKunci) url.set("q", kataKunci);
     if (filter.length > 0) url.set("kategori", filter.join(","));
     if (tampilan === "peta") url.set("tampilan", "peta");
+    if (urutanDipilih) url.set("urutkan", urutanDipilih);
     const query = url.toString();
     router.replace(query ? `/cari?${query}` : "/cari", { scroll: false });
-  }, [kataKunci, filter, tampilan, router]);
+  }, [kataKunci, filter, tampilan, urutanDipilih, router]);
 
   useEffect(() => {
     if (!kataKunci) return;
+    // Tunggu status sesi supaya pengguna yang masuk tidak memicu dua pencarian berturut-turut.
+    if (sudahMasuk === null && !urutanDipilih) return;
     const pembatal = new AbortController();
-    cariTempat({ kataKunci, kategori: filter, signal: pembatal.signal })
+    cariTempat({ kataKunci, kategori: filter, hanyaLokal: !luas, urutkan: urutan, signal: pembatal.signal })
       .then((hasil) => setRespons({ kunci, jenis: "hasil", hasil }))
       .catch((galat: unknown) => {
         if (galat instanceof DOMException && galat.name === "AbortError") return;
         setRespons({ kunci, jenis: "galat" });
       });
     return () => pembatal.abort();
-  }, [kataKunci, filter, kunci]);
+  }, [kataKunci, filter, luas, urutan, urutanDipilih, sudahMasuk, kunci]);
 
   const memuat = Boolean(kataKunci) && respons?.kunci !== kunci;
   const hasil = !memuat && respons?.jenis === "hasil" ? respons.hasil : [];
   const galat = !memuat && respons?.jenis === "galat";
+  // Filter fasilitas hanya berlaku untuk tempat yang sudah diimpor, jadi OpenStreetMap tidak membantu di situ.
+  const bisaCariLuas = Boolean(kataKunci) && !luas && filter.length === 0;
+
+  function ubahTeks(nilai: string) {
+    setTeks(nilai);
+    setLuas(false);
+  }
+
+  function cariLuas(e?: FormEvent) {
+    e?.preventDefault();
+    const kata = kataKunciSah(teks);
+    if (!kata) return;
+    setKataKunci(kata);
+    setLuas(true);
+  }
 
   function ubahFilter(kode: KodeFitur) {
     setFilter((sekarang) =>
@@ -109,9 +138,9 @@ export function HalamanCari() {
         aktif="cari"
         lebarPenuh
         kolomCari={
-          <div role="search">
-            <KolomCariHeader nilai={teks} onUbah={setTeks} />
-          </div>
+          <form role="search" onSubmit={cariLuas}>
+            <KolomCariHeader nilai={teks} onUbah={ubahTeks} />
+          </form>
         }
       />
       <main
@@ -119,7 +148,7 @@ export function HalamanCari() {
         className="flex flex-1 flex-col bg-permukaan pb-18 lg:h-[calc(100vh-4.5rem)] lg:flex-row lg:pb-0"
       >
         <section className="flex flex-col gap-4 bg-latar px-4 py-3 lg:w-150 lg:shrink-0 lg:overflow-y-auto lg:px-8 lg:py-6">
-          <div role="search" className="flex items-center gap-2 lg:hidden">
+          <form role="search" onSubmit={cariLuas} className="flex items-center gap-2 lg:hidden">
             <Link
               href="/"
               aria-label="Kembali ke beranda"
@@ -127,15 +156,18 @@ export function HalamanCari() {
             >
               <ArrowLeft aria-hidden="true" className="size-5" />
             </Link>
-            <KolomCariHeader nilai={teks} onUbah={setTeks} />
-          </div>
+            <KolomCariHeader nilai={teks} onUbah={ubahTeks} />
+          </form>
 
           <div className="flex flex-col gap-1">
             <h1 className="font-judul text-judul-1 text-tinta">
               {kataKunci ? `Hasil untuk “${kataKunci}”` : "Cari tempat"}
             </h1>
             {kataKunci && !memuat && !galat && (
-              <p className="text-isi text-teks-sekunder">{hasil.length} tempat ditemukan</p>
+              <p className="text-isi text-teks-sekunder">
+                {hasil.length} tempat ditemukan
+                {urutan === "skor" && hasil.some((t) => t.kesesuaian) ? " · diurutkan menurut kesesuaian" : ""}
+              </p>
             )}
           </div>
           <p role="status" className="sr-only">
@@ -182,6 +214,23 @@ export function HalamanCari() {
             </ul>
           </div>
 
+          {sudahMasuk === true && (
+            <div className="flex items-center gap-3">
+              <label htmlFor="pilihan-urutan" className="text-kecil font-bold text-tinta">
+                Urutkan
+              </label>
+              <select
+                id="pilihan-urutan"
+                value={urutan}
+                onChange={(e) => setUrutanDipilih(e.target.value as Urutan)}
+                className="min-h-11 rounded-kontrol border border-garis-kontrol bg-latar px-3 text-kecil text-tinta"
+              >
+                <option value="skor">Paling sesuai untukmu</option>
+                <option value="relevansi">Nama paling cocok</option>
+              </select>
+            </div>
+          )}
+
           <div className={tampilan === "peta" ? "hidden lg:block" : ""}>
             {!kataKunci ? (
               <PesanKeadaan ikon={Search} judul="Mulai mencari">
@@ -201,6 +250,14 @@ export function HalamanCari() {
               >
                 Koneksi terputus atau server sedang sibuk. Data yang sudah kamu ketik tidak hilang.
               </PesanKeadaan>
+            ) : hasil.length === 0 && bisaCariLuas ? (
+              <PesanKeadaan
+                ikon={SearchX}
+                judul={`Belum ada “${kataKunci}” di Aksesin`}
+                aksi={<Tombol onClick={() => cariLuas()}>Cari di OpenStreetMap</Tombol>}
+              >
+                Tempat yang belum pernah dinilai bisa dicari di OpenStreetMap. Tekan Enter di kolom cari atau tombol di bawah.
+              </PesanKeadaan>
             ) : hasil.length === 0 ? (
               <PesanKeadaan
                 ikon={SearchX}
@@ -218,13 +275,23 @@ export function HalamanCari() {
                   : "Coba kata kunci lain, misalnya nama kota atau jenis tempat."}
               </PesanKeadaan>
             ) : (
-              <ul className="flex flex-col gap-3 lg:gap-4">
-                {hasil.map((t) => (
-                  <li key={t.id ?? t.sumberEksternalId}>
-                    <HasilRingkas tempat={t} terpilih={kunciTempat(t) === idTerpilih} />
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-col gap-4">
+                <ul className="flex flex-col gap-3 lg:gap-4">
+                  {hasil.map((t) => (
+                    <li key={t.id ?? t.sumberEksternalId}>
+                      <HasilRingkas tempat={t} terpilih={kunciTempat(t) === idTerpilih} />
+                    </li>
+                  ))}
+                </ul>
+                {bisaCariLuas && (
+                  <div className="flex flex-col items-start gap-2 rounded-kontrol bg-permukaan p-4">
+                    <p className="text-isi text-tinta">Tempat yang kamu cari belum ada? Tekan Enter untuk mencari juga di OpenStreetMap.</p>
+                    <Tombol varian="sekunder" ukuran="ringkas" onClick={() => cariLuas()}>
+                      Cari juga di OpenStreetMap
+                    </Tombol>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </section>
