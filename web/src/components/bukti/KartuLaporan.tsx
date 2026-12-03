@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ThumbsDown, ThumbsUp, type LucideIcon } from "lucide-react";
+import { Flag, ThumbsDown, ThumbsUp, type LucideIcon } from "lucide-react";
 import { ChipStatusFasilitas } from "@/components/ui/Chip";
 import { GambarTempat } from "@/components/ui/GambarTempat";
 import { KotakInfo } from "@/components/ui/KotakInfo";
 import { TautanTombol } from "@/components/ui/Tombol";
 import type { HasilVerifikasi } from "@/lib/bukti/ambil";
+import type { HasilAksi } from "@/lib/moderasi/klien";
+import { DialogTandai } from "@/components/bukti/DialogTandai";
 import type { JenisVerifikasi, LaporanBukti, RingkasanVerifikasiLaporan } from "@/lib/bukti/tipe";
 
 const formatTanggal = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
@@ -17,9 +19,12 @@ type KartuLaporanProps = {
   sudahMasuk: boolean | null;
   tautanMasuk: string;
   onVerifikasi: (idLaporan: string, sebelumnya: JenisVerifikasi | null, dipilih: JenisVerifikasi) => Promise<HasilVerifikasi>;
+  onTandai?: (idLaporan: string, alasan: string) => Promise<HasilAksi<unknown>>;
 };
 
-export function KartuLaporan({ laporan, namaFitur, sudahMasuk, tautanMasuk, onVerifikasi }: KartuLaporanProps) {
+export function KartuLaporan({ laporan, namaFitur, sudahMasuk, tautanMasuk, onVerifikasi, onTandai }: KartuLaporanProps) {
+  const [dialogBuka, setDialogBuka] = useState(false);
+  const [sudahDitandai, setSudahDitandai] = useState(false);
   const [verifikasi, setVerifikasi] = useState<RingkasanVerifikasiLaporan>(laporan.verifikasi);
   const [memuat, setMemuat] = useState<JenisVerifikasi | null>(null);
   const [pesan, setPesan] = useState<{ teks: string; galat: boolean } | null>(null);
@@ -139,10 +144,47 @@ export function KartuLaporan({ laporan, namaFitur, sudahMasuk, tautanMasuk, onVe
             )}
           </>
         )}
-        <p aria-live="polite" className={`text-kecil empty:hidden ${pesan?.galat ? "text-bahaya" : "text-sukses"}`}>
+        {onTandai && sudahMasuk === true && !laporan.laporanSaya && (
+          <div className="sm:ml-auto">
+            {sudahDitandai ? (
+              <p className="text-kecil text-teks-sekunder">Kamu sudah menandai laporan ini.</p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDialogBuka(true)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-kontrol px-2 text-isi font-bold text-teks-sekunder hover:bg-permukaan hover:text-tinta"
+              >
+                <Flag aria-hidden="true" className="size-5" />
+                Tandai laporan
+              </button>
+            )}
+          </div>
+        )}
+        <p aria-live="polite" className={`text-kecil empty:hidden sm:basis-full ${pesan?.galat ? "text-bahaya" : "text-sukses"}`}>
           {pesan?.teks}
         </p>
       </div>
+      {onTandai && (
+        <DialogTandai
+          buka={dialogBuka}
+          namaPelapor={laporan.pelapor.nama}
+          onTutup={() => setDialogBuka(false)}
+          onKirim={async (alasan) => {
+            const hasil = await onTandai(laporan.id, alasan);
+            if (hasil.ok || hasil.status === 409) {
+              setSudahDitandai(true);
+              setPesan({
+                teks: hasil.ok
+                  ? "Tanda terkirim. Moderator akan meninjau laporan ini."
+                  : "Kamu sudah pernah menandai laporan ini. Moderator akan meninjaunya.",
+                galat: false,
+              });
+              return { ok: true, data: null };
+            }
+            return hasil;
+          }}
+        />
+      )}
     </article>
   );
 }
