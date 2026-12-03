@@ -25,6 +25,9 @@ type BarisBukti = {
     photo_id: string;
     url_penyimpanan: string;
     status_deteksi: LaporanBukti["foto"][number]["statusDeteksi"];
+    atribusi_pembuat?: string | null;
+    atribusi_lisensi?: string | null;
+    atribusi_url?: string | null;
     ai_detections: BarisDeteksi[] | null;
   }[] | null;
   verifications: { user_id: string; jenis_verifikasi: string }[] | null;
@@ -44,6 +47,10 @@ export function keLaporanBukti(baris: BarisBukti, idPengguna: string | null): La
     foto: (baris.photos ?? []).map((f) => ({
       id: f.photo_id,
       url: f.url_penyimpanan,
+      atribusi:
+        f.atribusi_pembuat && f.atribusi_lisensi
+          ? { pembuat: f.atribusi_pembuat, lisensi: f.atribusi_lisensi, url: f.atribusi_url ?? null }
+          : null,
       statusDeteksi: f.status_deteksi,
       deteksi: (f.ai_detections ?? []).map((d) => ({
         label: d.label_kelas,
@@ -66,7 +73,7 @@ export async function ambilLaporanBukti(
   const { data, error } = await supabase
     .from("reports")
     .select(
-      "report_id, user_id, status_dilaporkan, nilai_numerik, catatan, status_moderasi, dibuat_pada, users(nama), feature_types!inner(kode), photos(photo_id, url_penyimpanan, status_deteksi, ai_detections(label_kelas, nilai_keyakinan, bbox_x, bbox_y, bbox_w, bbox_h)), verifications(user_id, jenis_verifikasi)",
+      "report_id, user_id, status_dilaporkan, nilai_numerik, catatan, status_moderasi, dibuat_pada, users(nama), feature_types!inner(kode), photos(photo_id, url_penyimpanan, status_deteksi, atribusi_pembuat, atribusi_lisensi, atribusi_url, ai_detections(label_kelas, nilai_keyakinan, bbox_x, bbox_y, bbox_w, bbox_h)), verifications(user_id, jenis_verifikasi)",
     )
     .eq("place_id", idTempat)
     .eq("feature_types.kode", kode)
