@@ -258,7 +258,19 @@ ai-service/
 
 ### Pengukuran di produksi
 
-Diukur pada 3 Desember 2026 di Azure Container Apps (East Asia, 2 vCPU, 4 GiB, image `sha-d561dc4`). Permintaan dikirim satu per satu dari Yogyakarta ke `POST /deteksi` dengan lima foto laporan data demo berukuran 600 sampai 1.600 piksel yang disimpan di Supabase Storage. Waktu dihitung dari sisi klien, termasuk jaringan dan unduhan foto oleh layanan.
+Diukur ulang pada 4 Desember 2026 di VM Azure produksi (Standard_B2as_v2, 2 vCPU, 8 GiB, image `sha-8967ea7` dengan `aksesin-gabungan-v2`). Sebanyak 30 permintaan dikirim satu per satu dari dalam VM ke `POST /deteksi` dengan enam foto laporan di Supabase Storage, setelah satu permintaan pemanasan. Waktu sudah termasuk unduhan foto oleh layanan.
+
+| Pengukuran | Hasil |
+|---|---|
+| Jumlah permintaan | 30, seluruhnya berhasil |
+| Median | 2,13 detik |
+| Rata-rata | 2,18 detik |
+| p95 | 2,47 detik |
+| Maksimum | 2,75 detik |
+
+p95 masih di bawah target 3 detik. Waktunya lebih lama daripada di Azure Container Apps karena vCPU seri B pada VM lebih lambat, tetapi layanan di VM selalu menyala sehingga tidak ada waktu nyala ulang.
+
+Pengukuran sebelumnya, pada 3 Desember 2026 di Azure Container Apps yang kini menjadi cadangan (East Asia, 2 vCPU, 4 GiB, image `sha-d561dc4`). Permintaan dikirim satu per satu dari Yogyakarta ke `POST /deteksi` dengan lima foto laporan data demo berukuran 600 sampai 1.600 piksel yang disimpan di Supabase Storage. Waktu dihitung dari sisi klien, termasuk jaringan dan unduhan foto oleh layanan.
 
 | Pengukuran | Hasil |
 |---|---|
@@ -275,7 +287,8 @@ Karena replika minimum diatur 0 untuk menghemat kredit, layanan yang lama tidak 
 - Memperbesar set uji foto pintu masuk supaya perbedaan antarversi dapat dinilai lebih pasti.
 - Menambah foto pintu masuk dari Indonesia, misalnya dari foto laporan pengguna yang sudah diverifikasi atau foto jalanan berlisensi terbuka, dengan memilih foto yang paling meragukan bagi model untuk dilabeli lebih dulu.
 - Memeriksa ulang label foto pintu masuk di data latih.
-- Mencoba DINOv2-large sebagai pengekstrak fitur global.
+
+DINOv2-large sudah dicoba sebagai pengganti DINOv2-base untuk fitur global, dengan data latih dan langkah pelatihan yang sama seperti v2. AUC di set uji foto pintu masuk adalah 0,936 untuk `ramp`, 0,797 untuk `tangga`, dan 0,909 untuk `pintu`, dibandingkan 0,947, 0,814, dan 0,894 pada v2. Selisihnya kecil dan tidak konsisten, sedangkan waktu deteksi akan naik berlipat, sehingga DINOv2-large tidak dipakai. Kelemahan `tangga` lebih mungkin berasal dari kurangnya contoh undakan kecil daripada dari ukuran model.
 
 ## Kriteria penerimaan
 
