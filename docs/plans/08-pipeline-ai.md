@@ -208,7 +208,7 @@ ai-service/
 
 - `dasar.py` mendefinisikan antarmuka detektor: menerima gambar dan mengembalikan daftar deteksi dengan label, keyakinan, dan kotak pembatas ternormalisasi.
 - `sementara.py` selalu mengembalikan daftar kosong, dipakai saat mengembangkan aplikasi web tanpa memuat model.
-- `gabungan.py` adalah detektor sungguhan. Deteksi yang tidak selesai dalam 15 detik menghasilkan `504 DETEKSI_MELEWATI_BATAS_WAKTU`.
+- `gabungan.py` adalah detektor sungguhan. Deteksi yang tidak selesai dalam 15 detik menghasilkan `504 DETEKSI_MELEWATI_BATAS_WAKTU`. Thread deteksi tidak bisa dihentikan di tengah jalan, jadi hanya satu deteksi yang berjalan dalam satu waktu dan slotnya baru dilepas saat thread selesai. Deteksi yang sudah ditinggalkan karena batas waktu tidak menumpuk, dan permintaan berikutnya menunggu dalam batas waktu yang sama.
 - `fitur.py` memuat DINOv2 dan OWL-ViT, sedangkan `kepala.py` menghitung peluang dari fitur dengan numpy saja.
 - `main.py` memilih detektor sekali saat aplikasi mulai berdasarkan `MODE_DETEKSI`, lalu menyediakan endpoint sesuai [Kontrak API](04-kontrak-api.md#layanan-deteksi-ai).
 

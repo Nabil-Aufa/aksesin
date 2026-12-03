@@ -54,8 +54,10 @@ def kepala_contoh(bias_ramp: float = 5.0) -> Kepala:
 class PengekstrakPalsu:
     def __init__(self, jeda: float = 0.0) -> None:
         self.jeda = jeda
+        self.jumlah_panggilan = 0
 
     def ekstrak(self, gambar: Image.Image) -> FiturFoto:
+        self.jumlah_panggilan += 1
         time.sleep(self.jeda)
         return fitur_contoh()
 
@@ -110,6 +112,36 @@ def test_deteksi_yang_terlalu_lama_mengembalikan_504(monkeypatch: pytest.MonkeyP
 
     assert galat.value.status_code == 504
     assert galat.value.detail["kode"] == "DETEKSI_MELEWATI_BATAS_WAKTU"
+
+
+def test_deteksi_yang_ditinggalkan_tidak_menumpuk(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.detektor.gabungan.BATAS_WAKTU_DETIK", 0.05)
+    pengekstrak = PengekstrakPalsu(jeda=0.3)
+    detektor = DetektorGabungan(pengekstrak, kepala_contoh())
+
+    async def dua_permintaan() -> list[int]:
+        status = []
+        for _ in range(2):
+            try:
+                await detektor.deteksi(isi_gambar())
+            except GalatAplikasi as galat:
+                status.append(galat.status_code)
+        await asyncio.sleep(0.4)
+        return status
+
+    assert asyncio.run(dua_permintaan()) == [504, 504]
+    assert pengekstrak.jumlah_panggilan == 1
+
+
+def test_slot_dilepas_setelah_deteksi_selesai() -> None:
+    detektor = DetektorGabungan(PengekstrakPalsu(), kepala_contoh())
+
+    async def tiga_permintaan() -> int:
+        for _ in range(3):
+            await detektor.deteksi(isi_gambar())
+        return 3
+
+    assert asyncio.run(tiga_permintaan()) == 3
 
 
 def test_endpoint_hanya_mengembalikan_deteksi_di_atas_ambang(
